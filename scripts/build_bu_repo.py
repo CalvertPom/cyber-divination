@@ -16,7 +16,7 @@ DOC = os.path.join(DEST, "卜-从买到玩.html")
 IMGS = os.path.join(DEST, "界面图")
 OWNER = "CalvertPom"
 REPO_NAME = "cyber-divination"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 def w(rel, text, enc="utf-8"):
@@ -100,13 +100,13 @@ INDEX = '''<!doctype html>
 <h1>卜：把一座 3D 卜卦台放进分棱镜里。</h1>
 <p>ESP32-S3 + ST7789 240×240 的<b>分棱镜 3D 卜卦台</b>。屏幕纯黑在棱镜里就是透明，画面只悬浮 3D 器物、结果文字与六爻卦象；手机连热点选<b>五种起卦法</b>并点「抽」，板子播放对应 3D 动作后定格结果与卦象，手机另有卦辞、动爻、之卦与白话详解。无 App、无云服务。</p>
 <figure><img src="images/ui-overview.png" alt="卜卦台界面总览：五种起卦法 3D 动作与分棱镜成像对照"><figcaption>五种起卦法的 3D 动作、结果与卦象实际画面，以及「LCD 水平镜像原始输出 / 分棱镜成像后」对照。</figcaption></figure>
-<div class="notice"><b>五种起卦法：</b>掷杯筊（月牙杯筊抛落，阴筊/圣筊/笑筊）、六爻金钱卦（三枚方孔铜钱摇六次，老阴/少阳/少阴/老阳）、梅花易数（先天八卦数起卦，体用五行生克）、蓍草大衍筮法（分二/挂一/揲四/归奇，9/8/7/6 策，十八变成卦）、答案之书（翻页给一句回应）。<br><b>成像与颜色：</b>一次反射式分棱镜做的是<b>左右（水平）镜像</b>，默认 <code>flip=1</code> 整帧水平镜像补偿，透过棱镜字正、卦名与简断在卦象下方；<code>frameOut()</code> 统一 <code>__builtin_bswap16</code>，帧缓冲小端 RGB565 转推屏大端，与既有项目 <code>BSWAP16</code> 一致，直接看 LCD 也不偏色。<br><b>两端一致：</b>固件 C++ 与网页 JS 用同一 seed、同一 LCG、同一 3D 面片与 64 卦数据各自复算，画面与卦象严格一致；手机额外渲染详解区。</div>
-<section class="actions"><esp-web-install-button manifest="manifest.json"><button slot="activate">连接开发板并安装 V1.0</button><span slot="unsupported">当前浏览器不支持 Web Serial，请换电脑 Chrome / Edge，或下载固件用 esptool 烧录。</span><span slot="not-allowed">请使用 HTTPS 打开此页面。</span></esp-web-install-button><a class="download" href="https://github.com/CalvertPom/cyber-divination/releases/latest">下载一键包</a><a class="download" href="卜-从买到玩.html">从买到玩图文指引</a></section>
+<div class="notice"><b>五种起卦法：</b>掷杯筊（月牙杯筊抛落，阴筊/圣筊/笑筊）、六爻金钱卦（三枚方孔铜钱摇六次，老阴/少阳/少阴/老阳）、梅花易数（先天八卦数起卦，体用五行生克）、蓍草大衍筮法（分二/挂一/揲四/归奇，9/8/7/6 策，十八变成卦）、答案之书（线装《周易》翻页，答案取自经典卦爻辞与《易传》，手机标注出处与权威注本）。<br><b>标准实物与 75% 舞台：</b>器物形制与配色按标准实物复刻（朱漆筊杯 / 黄铜方孔圆钱 / 49 根蓍草茎 / 磁青线装书衣），主图案严格居中占据分棱镜屏幕 75%（180×180 框）；五种落地态实测 167~175 px 宽。<br><b>成像与颜色：</b>一次反射式分棱镜做的是<b>左右（水平）镜像</b>，默认 <code>flip=1</code> 整帧水平镜像补偿，透过棱镜字正、卦名与简断在卦象下方；<code>frameOut()</code> 统一 <code>__builtin_bswap16</code>，帧缓冲小端 RGB565 转推屏大端，与既有项目 <code>BSWAP16</code> 一致，直接看 LCD 也不偏色。<br><b>两端一致：</b>固件 C++ 与网页 JS 用同一 seed、同一 LCG、同一 3D 面片与 64 卦数据各自复算，画面与卦象严格一致；手机额外渲染详解区。</div>
+<section class="actions"><esp-web-install-button manifest="manifest.json"><button slot="activate">连接开发板并安装 V1.1</button><span slot="unsupported">当前浏览器不支持 Web Serial，请换电脑 Chrome / Edge，或下载固件用 esptool 烧录。</span><span slot="not-allowed">请使用 HTTPS 打开此页面。</span></esp-web-install-button><a class="download" href="https://github.com/CalvertPom/cyber-divination/releases/latest">下载一键包</a><a class="download" href="卜-从买到玩.html">从买到玩图文指引</a></section>
 <p><small>需电脑 Chrome / Edge、<b>能传数据</b>的 Type-C 线。iPhone 可以用手机网页控制台，但不能用 USB 烧录。</small></p>
 <section><h2>接线（断电操作）</h2><table><tr><th>ST7789 屏幕</th><th>ESP32-S3</th></tr><tr><td>GND</td><td>GND</td></tr><tr><td>VCC / BL</td><td>3V3</td></tr><tr><td>SCL / SCK</td><td>GPIO12</td></tr><tr><td>SDA / MOSI</td><td>GPIO11</td></tr><tr><td>RST / DC / CS</td><td>GPIO8 / GPIO9 / GPIO10</td></tr></table><p><small>屏幕与板子都是公排针，用母对母杜邦线直插，全程免焊接。SDA/SCL 是 SPI 数据/时钟，不是 I²C。</small></p></section>
 <section><h2>安装之后</h2><ol><li>板子启动后屏幕为纯黑背景（棱镜里即透明），中央悬浮 3D 器物，下方「卜 / 请选方式」。</li><li>手机连热点 <b>Divination</b>（无密码），打开 <a href="http://192.168.4.1/">http://192.168.4.1/</a>，提示「无互联网」选保持连接。</li><li>网页里选一种起卦法、点「抽 · 起卦」：板子播放 3D 动作，手机 canvas 同步；结束后同屏显示结果与卦象，手机下方多出卦辞、动爻、之卦与白话详解。</li><li>若棱镜里字左右反或上下颠倒，在「PRISM IMAGING」里换一种翻转；斜看压扁用「PRISM CALIBRATION」两条滑杆校准。BOOT 键短按直接起一卦，长按换下一种起卦法。</li></ol></section>
 <section><h2>源码构建</h2><p><small>Arduino CLI 安装 <code>esp32:esp32@3.2.1</code> 与 Adafruit GFX 1.13.0 / ST7735-ST7789 1.12.0 / BusIO 1.17.4，运行 <code>python3 scripts/build.py</code>；也可用 Arduino IDE 打开 <code>Divination/Divination.ino</code>，选 ESP32S3 Dev Module、16MB Flash、OPI PSRAM、Huge APP。<code>scripts/gen_hex.py</code> 可重建 64 卦数据，<code>scripts/gen_bu_preview.py</code> 可重出界面图。</small></p></section>
-<p><a href="https://github.com/CalvertPom/cyber-divination">源码、完整说明与问题反馈</a> · <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a></p><small>V1.0 · MIT · 卜卦为传统文化娱乐与 3D 显示演示，请勿据此作重大决定 · 无云服务</small></main></html>
+<p><a href="https://github.com/CalvertPom/cyber-divination">源码、完整说明与问题反馈</a> · <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a></p><small>V1.1 · MIT · 卜卦为传统文化娱乐与 3D 显示演示，请勿据此作重大决定 · 无云服务</small></main></html>
 '''
 w("docs/index.html", INDEX)
 
@@ -120,12 +120,13 @@ ESP32-S3-N16R8 + ST7789 240×240 的**分棱镜 3D 卜卦台**：屏幕纯黑在
 - **热点**：`Divination`（无密码）→ `http://192.168.4.1`
 - **五种起卦法**：掷杯筊（月牙杯筊抛落，阴筊/圣筊/笑筊）、六爻金钱卦（三枚方孔铜钱摇六次，
   老阴/少阳/少阴/老阳，动爻变之卦）、梅花易数（先天八卦数起上下卦与动爻，体用五行生克）、
-  蓍草大衍筮法（分二/挂一/揲四/归奇三变成爻，9/8/7/6 策，十八变成卦）、答案之书（翻页给一句回应）
+  蓍草大衍筮法（分二/挂一/揲四/归奇三变成爻，9/8/7/6 策，十八变成卦）、答案之书（线装《周易》经典作答）
 - **3D 引擎**：轻量面片渲染（旋转矩阵 → 伪透视 → 深度排序 → 朗伯光照），
-  杯筊 / 铜钱 / 蓍草 / 书页 / 立方数字片各自建模，2.2 秒起卦动作
+  朱漆筊杯 / 黄铜方孔圆钱 / 49 根蓍草茎 / 线装《周易》/ 竹木数牌各自建模，2.2 秒起卦动作；`FIT[5]` 把主图案标定到 75% 居中舞台
 - **64 卦数据**：周易卦序、卦名、上下卦、卦辞、简断、白话详解；`HEX_BY_CODE` 查表
+- **经典依据**：答案之书 24 句全部出自《周易》经传（元亨利贞 / 自强不息 / 穷则变等），手机标原句、出处与王弼《周易注》、孔颖达《周易正义》、程颐《周易程氏传》、朱熹《周易本义》、李鼎祚《周易集解》
 - **两端一致**：固件 C++ 与网页 JS 用同一 seed、同一 LCG、同一 3D 面片与卦数据复算；
-  手机多显示卦辞、卦象构成、动爻、之卦、白话详解与本次起卦完整记录
+  手机多显示卦辞、卦象构成、动爻、之卦、白话详解、经典出处与本次起卦完整记录
 - **成像**：一次反射式分棱镜 = 水平镜像，默认 `flip=1` 整帧**水平镜像补偿**，
   透过棱镜字正、卦名与简断在卦象下方；可选 不翻转 / 180° / 垂直镜像，
   另有垂直拉伸与上下平移校准（`prismWarp` / `prismShift`）
@@ -234,10 +235,10 @@ jobs:
           ls -la divination-firmware.zip
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: 卜 Divination V1.0 · 3D 卜卦台
+          tag_name: v1.1.0
+          name: 卜 Divination V1.1 · 3D 卜卦台
           body: |
-            V1.0 首发：五种起卦法（掷杯筊 / 六爻金钱卦 / 梅花易数 / 蓍草大衍筮法 / 答案之书）
+            V1.1：器物按标准实物复刻、答案之书改用经典《周易》、主图案居中占 75% 屏幕。五种起卦法（掷杯筊 / 六爻金钱卦 / 梅花易数 / 蓍草大衍筮法 / 答案之书）
             各有专属 3D 动作，手机点「抽」后板子与手机用同一 seed 复算，画面与卦象严格一致。
             手机额外显示卦辞、卦象构成、动爻、之卦、白话详解与本次起卦完整记录。
 
@@ -366,7 +367,11 @@ for token in ("__builtin_bswap16", "gYShift", "xLut", "yLut", "renderMesh",
               "prismWarp", "prismShift", "computeCast", "HEX_BY_CODE", "N_ANS"):
     check(token in ino, "Missing implementation token: " + token)
 check("pixel format: fb little-endian" in ino, "serial log must state pixel format")
-check("gys" in web and "drawScene((t%14000)/14000*.12,true,-48)" in web.replace(" ", ""),
+for token in ("FIT[5]", "STAGE_BOX", "C_LACQUER", "C_BRASS", "C_STRAW_M", "C_COVER", "ANS_SHORT[24]"):
+    check(token in ino or token in cfg, "Missing V1.1 token: " + token)
+check("元亨利贞" in ino and "穷则变" in web and "CLASSIC_NOTE" in web,
+      "classic Zhouyi answers and authority notes required")
+check("gys" in web and "drawScene((t%14000)/14000*.12,true,-52)" in web.replace(" ", ""),
       "web must mirror show-stage 3D shift")
 for act in ("act=method&id=", "act=cast&m=", "act=again", "act=flip&v=",
             "act=warp&v=", "act=shift&v=", "act=cal"):

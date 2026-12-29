@@ -5,6 +5,7 @@
  * 手机连热点 Divination -> http://192.168.4.1 ：
  *   选 掷杯筊 / 六爻金钱卦 / 梅花易数 / 蓍草大衍筮法 / 答案之书，点「抽」。
  *   板子播放对应 3D 动作（抛杯筊、摇铜钱、分蓍草、翻书页），随后定格结果与六爻卦象；
+ *   器物形制/配色按标准实物复刻、主图案居中占 75% 屏幕、答案之书以经典《周易》经传为答；
  *   手机 canvas 同步显示同一套画面，并额外给出卦辞、动爻、之卦与白话详解。
  *
  * 成像约定（与「星球」一致）：一次反射式分棱镜 = 水平（左右）镜像，故默认 flip=1 对整帧
@@ -44,10 +45,13 @@ static uint16_t* pushBuf = nullptr;
 static const char* const METHODS[5]    = {"掷杯筊", "六爻金钱卦", "梅花易数", "蓍草大衍筮法", "答案之书"};
 static const char* const METHODS_EN[5] = {"JIAO", "COINS", "MEIHUA", "YARROW", "BOOK"};
 static const char* const JIAO_CN[3]    = {"阴筊 否", "圣筊 允", "笑筊 再问"};
+// 「答案之书」以经典《周易》经传为答：24 句皆出自《周易》六十四卦卦爻辞与《易传》，
+// 认可度最高、可逐句查证；手机端给出原句全文、出处与权威注本，屏幕只显示四字短句。
 static const char* const ANS_SHORT[24] = {
-  "可以", "再等等", "别急", "换方向", "顺自然", "不宜动", "放手做", "再问一次",
-  "静观", "把握", "需助力", "先停止", "会好转", "别比较", "说实话", "值得",
-  "不值得", "等回音", "小心", "大胆些", "先休息", "重来", "守住", "向前"
+  "元亨利贞", "潜龙勿用", "见龙在田", "终日乾乾", "或跃在渊", "飞龙在天",
+  "亢龙有悔", "自强不息", "厚德载物", "含章可贞", "括囊无咎", "黄裳元吉",
+  "利建侯",   "童蒙求我", "有孚光亨", "利涉大川", "作事谋始", "容民畜众",
+  "俭德辟难", "自昭明德", "反身修德", "见善则迁", "思患豫防", "穷则变"
 };
 #define N_ANS 24
 
@@ -296,12 +300,13 @@ static void renderMesh() {
   nv = 0; nf = 0;
 }
 
-// ---------------- 3D 器物建模 ----------------
-// 杯筊：月牙形木片，凸面/平面两层面片 + 边缘；flatUp=平面朝上
+// ---------------- 3D 器物建模（按标准实物形制与配色复刻） ----------------
+// 杯筊：新月形木片，中央圆凸、两端尖椎；平坦面=阳、浮凸面=阴；朱漆+尖端磨露木胎
+//   依据：国立台湾历史博物馆「木製筊杯組」著录（登录号 2003.001.0581）
 static void addJiao(const ObjX& o, bool flatUp) {
-  const int NU = 7, NV = 3;
-  const float L = 30.0f, W = 13.0f, H = 7.0f;
-  int up[8][4], dn[8][4];
+  const int NU = 9, NV = 4;
+  const float L = 34.0f, W = 14.0f, H = 9.0f;
+  int up[10][5], dn[10][5];
   for (int i = 0; i <= NU; i++) {
     float u = -1.0f + 2.0f * i / NU;
     float w = sqrtf(max(0.0f, 1.0f - u * u)) * W;
@@ -309,177 +314,207 @@ static void addJiao(const ObjX& o, bool flatUp) {
       float v = -1.0f + 2.0f * j / NV;
       float h = (1.0f - u * u) * (1.0f - v * v) * H;
       float X = u * L, Z = v * w;
-      // 朝上的面在 Y 负侧
       up[i][j] = mv(o, X, flatUp ? -0.8f : -0.8f - h, Z);
       dn[i][j] = mv(o, X, flatUp ? 0.8f + h : 0.8f, Z);
     }
   }
-  uint16_t cUp = flatUp ? C_WOOD_L : C_WOOD;   // 平面朱红亮 / 凸面暗红
-  uint16_t cDn = flatUp ? C_WOOD   : C_WOOD_L;
   for (int i = 0; i < NU; i++) for (int j = 0; j < NV; j++) {
-    mf(up[i][j], up[i + 1][j], up[i + 1][j + 1], up[i][j + 1], cUp);
-    mf(dn[i][j], dn[i][j + 1], dn[i + 1][j + 1], dn[i + 1][j], cDn);
+    bool tip = (i == 0 || i == NU - 1);
+    uint16_t cU = tip ? C_WOOD : (flatUp ? C_LACQUER_H : C_LACQUER);
+    if (flatUp && i >= NU / 2 - 1 && i <= NU / 2) cU = C_LACQUER_E;
+    mf(up[i][j], up[i+1][j], up[i+1][j+1], up[i][j+1], cU);
+    mf(dn[i][j], dn[i][j+1], dn[i+1][j+1], dn[i+1][j], tip ? C_WOOD_D : C_LACQUER_D);
   }
   for (int i = 0; i < NU; i++) {
-    mf(up[i][0], up[i + 1][0], dn[i + 1][0], dn[i][0], C_WOOD);
-    mf(up[i][NV], dn[i][NV], dn[i + 1][NV], up[i + 1][NV], C_WOOD);
+    mf(up[i][0], up[i+1][0], dn[i+1][0], dn[i][0], C_LACQUER_D);
+    mf(up[i][NV], dn[i][NV], dn[i+1][NV], up[i+1][NV], C_LACQUER_D);
   }
   for (int j = 0; j < NV; j++) {
-    mf(up[0][j], dn[0][j], dn[0][j + 1], up[0][j + 1], C_WOOD);
-    mf(up[NU][j], up[NU][j + 1], dn[NU][j + 1], dn[NU][j], C_WOOD);
+    mf(up[0][j], dn[0][j], dn[0][j+1], up[0][j+1], C_WOOD);
+    mf(up[NU][j], up[NU][j+1], dn[NU][j+1], dn[NU][j], C_WOOD);
   }
 }
 
-// 铜钱：外圆 + 方孔 + 厚边；backUp=背面（亮金）朝上
+// 铜钱：外圆内方（乾隆通宝式），外郭 / 内郭 / 字口，黄铜包浆
 static void addCoin(const ObjX& o, bool backUp) {
-  const int N = 12;
-  const float R = 15.0f, Q = 4.2f;
-  int topO[N], topI[N], botO[N], botI[N];
+  const int N = 16;
+  const float R = 15.0f, Q = 4.2f, G = R * 0.86f, J = Q * 1.55f;
+  int tO[N], tG[N], tJ[N], tI[N], bO[N], bI[N];
   for (int i = 0; i < N; i++) {
     float a = 2.0f * PI_F * i / N, ca = cosf(a), sa = sinf(a);
     float m = max(fabsf(ca), fabsf(sa));
-    float oo_x = R * ca, oo_z = R * sa;
-    float ii_x = Q * ca / m, ii_z = Q * sa / m;
-    topO[i] = mv(o, oo_x, -0.9f, oo_z);
-    topI[i] = mv(o, ii_x, -0.9f, ii_z);
-    botO[i] = mv(o, oo_x,  0.9f, oo_z);
-    botI[i] = mv(o, ii_x,  0.9f, ii_z);
+    tO[i] = mv(o, R*ca, -0.9f, R*sa);
+    tG[i] = mv(o, G*ca, -0.9f, G*sa);
+    tJ[i] = mv(o, J*ca/m, -0.9f, J*sa/m);
+    tI[i] = mv(o, Q*ca/m, -0.9f, Q*sa/m);
+    bO[i] = mv(o, R*ca, 0.9f, R*sa);
+    bI[i] = mv(o, Q*ca/m, 0.9f, Q*sa/m);
   }
-  uint16_t cTop = backUp ? C_GOLD : C_COPPER;
-  uint16_t cBot = backUp ? C_COPPER : C_GOLD;
+  uint16_t meat = backUp ? C_BRASS_H : C_BRASS;
   for (int i = 0; i < N; i++) {
     int j = (i + 1) % N;
-    mf(topO[i], topO[j], topI[j], topI[i], cTop);     // 上面环
-    mf(botO[i], botI[i], botI[j], botO[j], cBot);     // 下面环
-    mf(topO[i], botO[i], botO[j], topO[j], C_GOLD_D); // 外厚边
+    mf(tO[i], tO[j], tG[j], tG[i], C_BRASS_RIM);   // 外郭
+    mf(tG[i], tG[j], tJ[j], tJ[i], meat);           // 钱面肉
+    mf(tJ[i], tJ[j], tI[j], tI[i], C_BRASS_RIM);   // 内郭
+    mf(bO[i], bI[i], bI[j], bO[j], C_BRASS_D);     // 背面
+    mf(tO[i], bO[i], bO[j], tO[j], C_BRASS_D);     // 外厚边
+  }
+  if (!backUp) {                                    // 面文「乾隆通宝」直读，字口深陷
+    const float d = (R + Q) / 2.0f;
+    for (int q = 0; q < 4; q++) {
+      float cx = (q == 2 ? d : (q == 3 ? -d : 0));
+      float cz = (q == 0 ? -d : (q == 1 ? d : 0));
+      int a = mv(o, cx-2.6f, -1.15f, cz-2.6f), b = mv(o, cx+2.6f, -1.15f, cz-2.6f),
+          c = mv(o, cx+2.6f, -1.15f, cz+2.6f), e = mv(o, cx-2.6f, -1.15f, cz+2.6f);
+      mf(a,b,c,e,C_INSCRIPT);
+    }
   }
 }
 
-// 蓍草：细长茎条（双面带微厚），分二/揲四时成组摆动
+// 蓍草：大衍之数五十，其用四十有九；49 根干燥硬挺圆杆，四四数之、断口露髓
 static void addYarrow(const ObjX& o, float t, int groupMode) {
-  const int NS = 24;
-  const float LEN = 52.0f;
+  const int NS = 49;
+  const float LEN = 52.0f, SP = 1.6f;
   for (int i = 0; i < NS; i++) {
-    int g = i / 4;                                  // 四四数之：6 组
-    float side = (i % 2 == 0) ? -1.0f : 1.0f;
-    float spread = (groupMode >= 1) ? 16.0f : 3.0f;
-    float x = (i - (NS - 1) / 2.0f) * 2.7f + side * spread * (groupMode >= 1 ? 1.0f : 0.15f);
-    float sway = sinf(t * 5.0f + i * 0.55f) * (1.2f + (groupMode >= 2 ? 2.6f : 0.4f));
-    float lift = (groupMode >= 2 && (g % 2 == 0)) ? -6.0f : 0.0f;
-    float z0 = sway + (i % 4) * 1.4f;
-    int a = mv(o, x - 0.8f, lift - LEN / 2, z0);
-    int b = mv(o, x + 0.8f, lift - LEN / 2, z0);
-    int c = mv(o, x + 0.8f, lift + LEN / 2, z0 + sinf(t * 4.0f + i) * 2.0f);
-    int d = mv(o, x - 0.8f, lift + LEN / 2, z0 + sinf(t * 4.0f + i) * 2.0f);
-    mf(a, b, c, d, i % 3 == 0 ? C_STRAW : C_STRAW_D);
-    int e = mv(o, x + 0.8f, lift - LEN / 2, z0 + 1.8f);
-    int f = mv(o, x + 0.8f, lift + LEN / 2, z0 + 1.8f);
-    mf(b, e, f, c, C_STRAW_D);
+    int g = i / 4;
+    float side = (g % 2 == 0) ? -1.0f : 1.0f;
+    float spread = (groupMode >= 1) ? 10.0f : 1.5f;
+    float x = (i - (NS - 1) / 2.0f) * SP + side * spread * (groupMode >= 1 ? 1.0f : 0.2f);
+    float sway = sinf(t * 5.0f + i * 0.45f) * (1.0f + (groupMode >= 2 ? 2.2f : 0.3f));
+    float lift = (groupMode >= 2 && (g % 2 == 0)) ? -5.0f : 0.0f;
+    float z0 = sway + (i % 4) * 1.3f;
+    float z1 = z0 + sinf(t * 4.0f + i) * 1.6f;
+    int a = mv(o, x-0.75f, lift-LEN/2, z0), b = mv(o, x+0.75f, lift-LEN/2, z0);
+    int c = mv(o, x+0.75f, lift+LEN/2, z1), d = mv(o, x-0.75f, lift+LEN/2, z1);
+    mf(a,b,c,d, i%7==0 ? C_STRAW : (i%3==0 ? C_STRAW_G : C_STRAW_M));
+    int e = mv(o, x+0.75f, lift-LEN/2, z0+1.8f);
+    int f = mv(o, x+0.75f, lift+LEN/2, z1+1.8f);
+    mf(b,e,f,c,C_STRAW_D);
+    int p0 = mv(o, x-0.75f, lift-LEN/2-1.4f, z0), p1 = mv(o, x+0.75f, lift-LEN/2-1.4f, z0);
+    mf(p0,p1,b,a,C_PITH);
   }
 }
 
-// 答案之书：封面 + 左右页 + 翻动页（绕书脊旋转）
+// 线装《周易》：磁青书衣 + 米黄题签 + 竖排墨字 + 右缘四眼双线
 static void addBook(const ObjX& o, float flip) {
   const float WX = 40.0f, WZ = 30.0f;
-  int base[4];
-  base[0] = mv(o, -WX, 1.6f, -WZ); base[1] = mv(o, WX, 1.6f, -WZ);
-  base[2] = mv(o, WX, 1.6f, WZ);   base[3] = mv(o, -WX, 1.6f, WZ);
-  mf(base[0], base[1], base[2], base[3], C_COVER);
-  int lf[4];
-  lf[0] = mv(o, -WX + 2, 0.0f, -WZ + 2); lf[1] = mv(o, -2, 0.0f, -WZ + 2);
-  lf[2] = mv(o, -2, 0.0f, WZ - 2);        lf[3] = mv(o, -WX + 2, 0.0f, WZ - 2);
-  mf(lf[0], lf[1], lf[2], lf[3], C_PAPER_D);
-  int rf[4];
-  rf[0] = mv(o, 2, 0.0f, -WZ + 2); rf[1] = mv(o, WX - 2, 0.0f, -WZ + 2);
-  rf[2] = mv(o, WX - 2, 0.0f, WZ - 2); rf[3] = mv(o, 2, 0.0f, WZ - 2);
-  mf(rf[0], rf[1], rf[2], rf[3], C_PAPER);
-  // 翻页：右页绕左侧书脊（X=0）旋到左边
-  if (flip > 0.001f) {
-    float a = PI_F * min(1.0f, flip);
-    int p[4];
-    float xx = WX - 2;
-    p[0] = mv(o, 2, -1.2f, -WZ + 2);
-    p[1] = mv(o, 2 + xx * cosf(a), -1.2f - 4.0f * sinf(a), -WZ + 2 + xx * sinf(a));
-    p[2] = mv(o, 2 + xx * cosf(a), -1.2f - 4.0f * sinf(a), WZ - 2 + xx * sinf(a));
-    p[3] = mv(o, 2, -1.2f, WZ - 2);
-    mf(p[0], p[1], p[2], p[3], C_PAPER);
+  int base[4] = { mv(o,-WX,2.0f,-WZ+6), mv(o,WX,2.0f,-WZ+6), mv(o,WX,2.0f,WZ-6), mv(o,-WX,2.0f,WZ-6) };
+  mf(base[0],base[1],base[2],base[3],C_COVER);
+  int lf[4] = { mv(o,-WX+2,0,-WZ+2), mv(o,-2,0,-WZ+2), mv(o,-2,0,WZ-2), mv(o,-WX+2,0,WZ-2) };
+  mf(lf[0],lf[1],lf[2],lf[3],C_PAPER_D);
+  int rf[4] = { mv(o,2,0,-WZ+2), mv(o,WX-2,0,-WZ+2), mv(o,WX-2,0,WZ-2), mv(o,2,0,WZ-2) };
+  mf(rf[0],rf[1],rf[2],rf[3],C_PAPER);
+  int lb[4] = { mv(o,-WX+8,-0.5f,-WZ+5), mv(o,-WX+16,-0.5f,-WZ+5),
+                mv(o,-WX+16,-0.5f,WZ-5), mv(o,-WX+8,-0.5f,WZ-5) };
+  mf(lb[0],lb[1],lb[2],lb[3],C_LABEL);
+  for (int k = 0; k < 3; k++) {
+    int a = mv(o,-WX+10.5f,-0.7f,-WZ+9+k*7), b = mv(o,-WX+13.5f,-0.7f,-WZ+9+k*7),
+        c = mv(o,-WX+13.5f,-0.7f,-WZ+11+k*7), d = mv(o,-WX+10.5f,-0.7f,-WZ+11+k*7);
+    mf(a,b,c,d,C_INK);
   }
-  // 左页文字示意（细线）
+  for (int col = 0; col < 4; col++) for (int row = 0; row < 5; row++) {
+    float xx = WX - 8 - col*8, zz = -WZ + 7 + row*11;
+    int a = mv(o,xx-2.2f,-0.6f,zz), b = mv(o,xx+2.2f,-0.6f,zz),
+        c = mv(o,xx+2.2f,-0.6f,zz+1.2f), d = mv(o,xx-2.2f,-0.6f,zz+1.2f);
+    mf(a,b,c,d,C_INK);
+  }
   for (int k = 0; k < 4; k++) {
-    int a = mv(o, -WX + 6, -0.4f, -WZ + 8 + k * 12);
-    int b = mv(o, -8, -0.4f, -WZ + 8 + k * 12);
-    int c = mv(o, -8, -0.4f, -WZ + 9.5f + k * 12);
-    int d = mv(o, -WX + 6, -0.4f, -WZ + 9.5f + k * 12);
-    mf(a, b, c, d, C_COVER);
+    float zz = -WZ + 6 + k*(2*WZ-12)/3.0f;
+    int a = mv(o,WX-3,-0.8f,zz-0.9f), b = mv(o,WX+1,-0.8f,zz-0.9f),
+        c = mv(o,WX+1,-0.8f,zz+0.9f), d = mv(o,WX-3,-0.8f,zz+0.9f);
+    mf(a,b,c,d,C_THREAD);
+  }
+  if (flip > 0.001f) {
+    float a = PI_F * min(1.0f, flip), xx = WX - 2;
+    int p[4];
+    p[0] = mv(o,2,-1.2f,-WZ+2);
+    p[1] = mv(o,2+xx*cosf(a),-1.2f-4.0f*sinf(a),-WZ+2+xx*sinf(a));
+    p[2] = mv(o,2+xx*cosf(a),-1.2f-4.0f*sinf(a),WZ-2+xx*sinf(a));
+    p[3] = mv(o,2,-1.2f,WZ-2);
+    mf(p[0],p[1],p[2],p[3],C_PAPER);
   }
 }
 
-// 梅花易数：两枚立体数字方片（八个面各一种色调）+ 三爻叠成的卦塔
-static void addCube(const ObjX& o, float cx, float cy, float cz, float S, uint16_t col) {
+// 梅花易数：竹木数牌（薄板，正面朱砂爻线），本于邵雍先天八卦数
+static void addTile(const ObjX& o, float cx, float cy, float cz, float S, uint8_t code) {
+  const float T = 2.2f;
   int v[8];
-  v[0] = mv(o, cx - S, cy - S, cz - S); v[1] = mv(o, cx + S, cy - S, cz - S);
-  v[2] = mv(o, cx + S, cy + S, cz - S); v[3] = mv(o, cx - S, cy + S, cz - S);
-  v[4] = mv(o, cx - S, cy - S, cz + S); v[5] = mv(o, cx + S, cy - S, cz + S);
-  v[6] = mv(o, cx + S, cy + S, cz + S); v[7] = mv(o, cx - S, cy + S, cz + S);
-  mf(v[0], v[1], v[2], v[3], col); mf(v[4], v[5], v[6], v[7], shadeCol(col, 0.72f));
-  mf(v[0], v[1], v[5], v[4], shadeCol(col, 0.86f));
-  mf(v[3], v[2], v[6], v[7], shadeCol(col, 0.62f));
-  mf(v[0], v[3], v[7], v[4], shadeCol(col, 0.78f));
-  mf(v[1], v[2], v[6], v[5], shadeCol(col, 0.92f));
+  v[0]=mv(o,cx-S,cy-S,cz-T); v[1]=mv(o,cx+S,cy-S,cz-T);
+  v[2]=mv(o,cx+S,cy+S,cz-T); v[3]=mv(o,cx-S,cy+S,cz-T);
+  v[4]=mv(o,cx-S,cy-S,cz+T); v[5]=mv(o,cx+S,cy-S,cz+T);
+  v[6]=mv(o,cx+S,cy+S,cz+T); v[7]=mv(o,cx-S,cy+S,cz+T);
+  mf(v[0],v[1],v[2],v[3],C_BAMBOO); mf(v[4],v[5],v[6],v[7],C_BAMBOO_D);
+  mf(v[0],v[1],v[5],v[4],C_BAMBOO_H); mf(v[3],v[2],v[6],v[7],C_BAMBOO_D);
+  mf(v[0],v[3],v[7],v[4],C_BAMBOO_D); mf(v[1],v[2],v[6],v[5],C_BAMBOO_H);
+  for (int k = 0; k < 3; k++) {
+    float y = cy + (2-k)*S*0.55f;
+    if (triBits(code,k)) {
+      mf(mv(o,cx-S*0.7f,y-1.3f,cz-T-0.2f), mv(o,cx+S*0.7f,y-1.3f,cz-T-0.2f),
+         mv(o,cx+S*0.7f,y+1.3f,cz-T-0.2f), mv(o,cx-S*0.7f,y+1.3f,cz-T-0.2f), C_CINNABAR);
+    } else {
+      for (int q = 0; q < 2; q++) {
+        float x0 = q ? S*0.16f : -S*0.7f, x1 = q ? S*0.7f : -S*0.16f;
+        mf(mv(o,x0,y-1.3f,cz-T-0.2f), mv(o,x1,y-1.3f,cz-T-0.2f),
+           mv(o,x1,y+1.3f,cz-T-0.2f), mv(o,x0,y+1.3f,cz-T-0.2f), C_CINNABAR);
+      }
+    }
+  }
 }
 static void addTrigram(const ObjX& o, float cy, uint8_t code, uint16_t col) {
   float W = 34.0f, H = 3.4f;
   for (int k = 0; k < 3; k++) {
     float y = cy + (2 - k) * 6.5f;
     if (triBits(code, k)) {
-      int a = mv(o, -W / 2, y - H / 2, 0), b = mv(o, W / 2, y - H / 2, 0),
-          c = mv(o, W / 2, y + H / 2, 0), d = mv(o, -W / 2, y + H / 2, 0);
-      mf(a, b, c, d, col);
+      int a = mv(o, -W/2, y-H/2, 0), b = mv(o, W/2, y-H/2, 0),
+          c = mv(o, W/2, y+H/2, 0), d = mv(o, -W/2, y+H/2, 0);
+      mf(a,b,c,d,col);
     } else {
       for (int q = 0; q < 2; q++) {
-        float x0 = q == 0 ? -W / 2 : 4.0f, x1 = q == 0 ? -4.0f : W / 2;
-        int a = mv(o, x0, y - H / 2, 0), b = mv(o, x1, y - H / 2, 0),
-            c = mv(o, x1, y + H / 2, 0), d = mv(o, x0, y + H / 2, 0);
-        mf(a, b, c, d, col);
+        float x0 = q == 0 ? -W/2 : 4.0f, x1 = q == 0 ? -4.0f : W/2;
+        int a = mv(o,x0,y-H/2,0), b = mv(o,x1,y-H/2,0),
+            c = mv(o,x1,y+H/2,0), d = mv(o,x0,y+H/2,0);
+        mf(a,b,c,d,col);
       }
     }
   }
 }
 
-// ---------------- 动画场景 ----------------
+// ---------------- 75% 舞台 / 动画场景 ----------------
+// 主图案严格居中于 180x180 (75% 屏幕) 框内；各场景按实测包围盒定标定系数
+static const float FIT[5] = {1.45f, 1.85f, 1.50f, 1.75f, 1.92f};
+#define SMALL_FIT 0.42f
+static float gScene = 1.0f;
 static float ease(float x) { return x < 0 ? 0 : (x > 1 ? 1 : x * x * (3 - 2 * x)); }
 
-static void sceneJiao(float p, bool small) {
+static void sceneJiao(float p) {
   float land = ease((p - 0.72f) / 0.28f);
-  float jump = sinf(PI_F * min(1.0f, p / 0.78f)) * 62.0f;
+  float jump = sinf(PI_F * min(1.0f, p / 0.78f)) * 44.0f;
   for (int k = 0; k < 2; k++) {
     Obj o;
-    o.yaw   = (1 - land) * (p * 9.0f * (k ? -1 : 1)) + land * (k ? 0.32f : -0.28f);
+    o.yaw   = (1 - land) * (p * 9.0f * (k ? -1 : 1)) + land * (k ? 0.42f : -0.34f);
     o.pitch = (1 - land) * (p * 7.0f * (k ? 1 : -1)) + land * 0.18f;
     o.roll  = (1 - land) * (p * 5.0f * (k ? 1 : -1));
-    o.tx = (k ? 25.0f : -25.0f) + (1 - land) * sinf(p * 7.0f + k) * 6.0f;
-    o.ty = 40.0f - jump + (land > 0 ? 0 : 0);
-    o.tz = (k ? 10.0f : -10.0f);
+    o.tx = ((k ? 24.0f : -24.0f) + (1 - land) * sinf(p * 7.0f + k) * 5.0f) * gScene;
+    o.ty = ((k ? 16.0f : -16.0f) - jump) * gScene;
+    o.tz = (k ? 12.0f : -12.0f) * gScene;
     addJiao(ox(o), C.jiaoFace[k] == 1);
   }
-  (void)small;
 }
-static void sceneCoins(float p, bool small) {
+static void sceneCoins(float p) {
   float land = ease((p - 0.70f) / 0.30f);
-  float jump = sinf(PI_F * min(1.0f, p / 0.76f)) * 58.0f;
+  float jump = sinf(PI_F * min(1.0f, p / 0.76f)) * 42.0f;
   for (int k = 0; k < 3; k++) {
     Obj o;
     o.yaw   = (1 - land) * p * 8.0f + land * (k - 1) * 0.30f;
     o.pitch = (1 - land) * (p * 13.0f + k * 1.1f) + land * (3.0f * PI_F);
     o.roll  = (1 - land) * (p * 6.0f * (k % 2 ? -1 : 1));
-    o.tx = (k - 1) * 30.0f + (1 - land) * sinf(p * 9.0f + k * 2) * 5.0f;
-    o.ty = 34.0f - jump + (k == 1 ? -5.0f : 3.0f);
-    o.tz = (k - 1) * 8.0f;
-    // 落地后显示最后一次摇的结果
+    o.tx = ((k - 1) * 30.0f + (1 - land) * sinf(p * 9.0f + k * 2) * 5.0f) * gScene;
+    o.ty = ((k == 1 ? -15.0f : 9.0f) - jump) * gScene;
+    o.tz = ((k - 1) * 8.0f) * gScene;
     addCoin(ox(o), C.coins[15 + k] == 1);
   }
 }
-static void sceneMeihua(float p, bool small) {
+static void sceneMeihua(float p) {
   float land = ease((p - 0.62f) / 0.38f);
   float spin = (1 - land) * p * 11.0f;
   for (int k = 0; k < 2; k++) {
@@ -487,48 +522,44 @@ static void sceneMeihua(float p, bool small) {
     o.yaw = spin * (k ? -1 : 1) + land * 0.42f;
     o.pitch = spin * 0.7f + land * 0.24f;
     o.roll = 0;
-    o.tx = (k ? 44.0f : -44.0f);
-    o.ty = -6.0f - sinf(PI_F * min(1.0f, p / 0.7f)) * 30.0f;
+    o.tx = (k ? 44.0f : -44.0f) * gScene;
+    o.ty = (-sinf(PI_F * min(1.0f, p / 0.7f)) * 30.0f - 4.0f) * gScene;
     o.tz = 0;
-    addCube(ox(o), 0, 0, 0, 14.0f, k ? RGB565(10, 30, 40) : C_AMBER);
+    addTile(ox(o), 0, 0, 0, 14.0f, k ? codeOf(C.yao,3) : codeOf(C.yao,0));
   }
-  if (land > 0.45f) {                       // 数定，叠出上下卦三爻
-    Obj q = {0, 0, 0, 0, 6, 0};
-    addTrigram(ox(q), -12, codeOf(C.yao, 0), C_BRIGHT);
-    addTrigram(ox(q),  14, codeOf(C.yao, 3), C_WHITE);
+  if (land > 0.45f) {
+    Obj q = {0, 0, 0, 0, 0, 0};
+    addTrigram(ox(q), -12, codeOf(C.yao, 0), C_CINNABAR);
+    addTrigram(ox(q),  14, codeOf(C.yao, 3), C_INK);
   }
-  (void)small;
 }
-static void sceneYarrow(float p, bool small) {
+static void sceneYarrow(float p) {
   Obj o;
   o.yaw = 0.20f + sinf(p * 3.0f) * 0.10f; o.pitch = -0.12f; o.roll = 0;
-  o.tx = 0; o.ty = 12.0f; o.tz = 0;
+  o.tx = 0; o.ty = 3.0f * gScene; o.tz = 0;
   int gm = p < 0.32f ? 0 : (p < 0.66f ? 1 : 2);
   addYarrow(ox(o), p, gm);
-  (void)small;
 }
-static void sceneBook(float p, bool small) {
+static void sceneBook(float p) {
   Obj o;
   o.yaw = -0.24f; o.pitch = 0.30f + sinf(p * 2.0f) * 0.04f; o.roll = 0;
-  o.tx = 0; o.ty = 8.0f; o.tz = 0;
+  o.tx = 0; o.ty = -5.0f * gScene; o.tz = 0;
   addBook(ox(o), ease((p - 0.18f) / 0.68f));
-  (void)small;
 }
-
 static void drawScene(float p, bool small, float yShift = 0.0f) {
-  gScale = small ? 0.55f : 1.0f;
+  gScale = FIT[C.method] * (small ? SMALL_FIT : 1.0f);
+  gScene = gScale;
   gYShift = yShift;
   nv = 0; nf = 0;
   switch (C.method) {
-    case 0: sceneJiao(p, small); break;
-    case 1: sceneCoins(p, small); break;
-    case 2: sceneMeihua(p, small); break;
-    case 3: sceneYarrow(p, small); break;
-    default: sceneBook(p, small); break;
+    case 0: sceneJiao(p); break;
+    case 1: sceneCoins(p); break;
+    case 2: sceneMeihua(p); break;
+    case 3: sceneYarrow(p); break;
+    default: sceneBook(p); break;
   }
   renderMesh();
-  gScale = 1.0f;
-  gYShift = 0.0f;
+  gScale = 1.0f; gScene = 1.0f; gYShift = 0.0f;
 }
 
 // ---------------- 卦象（立体爻线） ----------------
@@ -578,7 +609,7 @@ static void drawCasting(uint32_t t) {
 }
 static void drawShow(uint32_t ms) {
   float p = (ms % 14000) / 14000.0f;
-  drawScene(p * 0.12f, true, -48.0f);
+  drawScene(p * 0.12f, true, -52.0f);
   // 结果短语
   char tmp[24];
   if (C.method == 0) snprintf(tmp, sizeof(tmp), "%s", JIAO_CN[C.jiao]);
@@ -587,18 +618,18 @@ static void drawShow(uint32_t ms) {
   else if (C.method == 3) snprintf(tmp, sizeof(tmp), "策 %d%d%d%d%d%d", C.yarrow[0], C.yarrow[1],
                                     C.yarrow[2], C.yarrow[3], C.yarrow[4], C.yarrow[5]);
   else snprintf(tmp, sizeof(tmp), "六摇三钱");
-  cnCenter(fb, 92, tmp, C_AMBER, 1);
+  cnCenter(fb, 96, tmp, C_AMBER, 1);
   // 六爻卦象
-  drawHexagram(C.yao, C.chg, 114, 11, 76);
+  drawHexagram(C.yao, C.chg, 114, 9, 76);
   // 卦名 / 序号 / 简断（都在卦象下方，棱镜里字正、位置正确）
-  cnCenter(fb, 188, HEX_NAMES[C.gua], C_WHITE, 1);
+  cnCenter(fb, 166, HEX_NAMES[C.gua], C_WHITE, 1);
   char no[16]; snprintf(no, sizeof(no), "NO.%02d", C.gua + 1);
-  enCenter(fb, 208, no, C_CYAN, 2);
-  cnCenter(fb, 224, HEX_DUAN[C.gua], C_AMBER, 1);
+  enCenter(fb, 184, no, C_CYAN, 2);
+  cnCenter(fb, 202, HEX_DUAN[C.gua], C_AMBER, 1);
   // 有动爻时给出之卦
   if (C.zhi != C.gua) {
     char z[16]; snprintf(z, sizeof(z), "->%02d", C.zhi + 1);
-    text5(fb, 196, 186, z, C_BRIGHT, 1);
+    text5(fb, 196, 164, z, C_BRIGHT, 1);
   }
 }
 
@@ -708,6 +739,7 @@ void setup() {
   Serial.printf("prism imaging: flip=%d (1 = horizontal mirror), warp=%d%%, shift=%d\n",
                 (int)flipMode, (int)prismWarp, (int)prismShift);
   Serial.println("pixel format: fb little-endian RGB565 -> frameOut() bswap16 -> SPI.writeBytes()");
+  Serial.println("V1.1: standard artifacts / Zhouyi classic answers / 75% centered stage");
   Serial.printf("3D mesh: MAXV=%d MAXF=%d, free heap %u, free psram %u\n", MAXV, MAXF,
                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));

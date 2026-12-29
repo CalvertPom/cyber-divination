@@ -20,12 +20,15 @@ esptool.exe --chip esp32s3 --port COM3 --baud 460800 --before default_reset --af
   gen_bu_doc.py     -> 《卜-从买到玩.html》
   build_bu_pkg.py   -> 一键包与 zip
   build_bu_repo.py  -> GitHub 仓库内容（源码、CI、Pages、Release 素材）
+  patch_v11.py      -> V1.1 三端同构补丁（标准实物配色/经典答案/75% 舞台）
 
 AP 热点 Divination（无密码）-> http://192.168.4.1
 接口：/s 状态（m/ph/seed/gua/zhi/jiao/ans/flip/warp/shift/fps）
       /a?act=method&id=0..4；/a?act=cast&m=0..4&seed=..；/a?act=again；
       /a?act=flip&v=0..3；/a?act=warp&v=100..220；/a?act=shift&v=-60..60；/a?act=cal
 
+V1.1 画面：器物按标准实物形制与配色复刻，主图案居中占 75% 屏幕（180x180 框）；
+答案之书以线装《周易》呈现，24 句答案取自《周易》经传，手机标出处与权威注本。
 分棱镜成像：屏幕纯黑即透明；一次反射式分棱镜做左右（水平）镜像，所以逻辑画面在
 推屏前按 flipMode 整帧补偿：0 不翻转 / 1 水平镜像（默认）/ 2 180 度 / 3 垂直镜像。
 prismWarp / prismShift 用 xLut、yLut 查表实现垂直预拉伸与平移，25 FPS 无开销。

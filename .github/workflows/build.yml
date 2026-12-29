@@ -46,10 +46,10 @@ jobs:
           ls -la divination-firmware.zip
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: 卜 Divination V1.0 · 3D 卜卦台
+          tag_name: v1.1.0
+          name: 卜 Divination V1.1 · 3D 卜卦台
           body: |
-            V1.0 首发：五种起卦法（掷杯筊 / 六爻金钱卦 / 梅花易数 / 蓍草大衍筮法 / 答案之书）
+            V1.1：器物按标准实物复刻、答案之书改用经典《周易》、主图案居中占 75% 屏幕。五种起卦法（掷杯筊 / 六爻金钱卦 / 梅花易数 / 蓍草大衍筮法 / 答案之书）
             各有专属 3D 动作，手机点「抽」后板子与手机用同一 seed 复算，画面与卦象严格一致。
             手机额外显示卦辞、卦象构成、动爻、之卦、白话详解与本次起卦完整记录。
 

@@ -13,19 +13,20 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "assets")
 os.makedirs(OUT, exist_ok=True)
 W = H = 240
-STAGE_CX, STAGE_CY = 120, 106
+STAGE_CX, STAGE_CY = 120, 120
 CAST_MS = 2200
 PI = 3.14159265
 
 METHODS = ["掷杯筊", "六爻金钱卦", "梅花易数", "蓍草大衍筮法", "答案之书"]
 METHODS_EN = ["JIAO", "COINS", "MEIHUA", "YARROW", "BOOK"]
 JIAO_CN = ["阴筊 否", "圣筊 允", "笑筊 再问"]
-ANS_SHORT = ["可以", "再等等", "别急", "换方向", "顺自然", "不宜动", "放手做", "再问一次",
-             "静观", "把握", "需助力", "先停止", "会好转", "别比较", "说实话", "值得",
-             "不值得", "等回音", "小心", "大胆些", "先休息", "重来", "守住", "向前"]
+ANS_SHORT = ["元亨利贞", "潜龙勿用", "见龙在田", "终日乾乾", "或跃在渊", "飞龙在天",
+             "亢龙有悔", "自强不息", "厚德载物", "含章可贞", "括囊无咎", "黄裳元吉",
+             "利建侯", "童蒙求我", "有孚光亨", "利涉大川", "作事谋始", "容民畜众",
+             "俭德辟难", "自昭明德", "反身修德", "见善则迁", "思患豫防", "穷则变"]
 N_ANS = 24
 
-# ---------------- 颜色（与 config.h 一致） ----------------
+# ---------------- 颜色（与 config.h 一致，按标准实物复刻） ----------------
 def rgb565(r, g, b):
     return (r << 11) | (g << 5) | b
 C_BLACK = 0
@@ -33,18 +34,40 @@ C_CYAN = rgb565(6, 40, 50)
 C_BRIGHT = rgb565(14, 56, 62)
 C_WHITE = rgb565(31, 63, 31)
 C_AMBER = rgb565(31, 40, 8)
-C_GOLD = rgb565(30, 44, 14)
-C_GOLD_D = rgb565(17, 27, 7)
-C_COPPER = rgb565(12, 30, 17)
-C_WOOD = rgb565(24, 12, 4)
-C_WOOD_L = rgb565(30, 22, 8)
-C_PAPER = rgb565(44, 42, 33)
-C_PAPER_D = rgb565(28, 26, 20)
-C_COVER = rgb565(14, 9, 5)
-C_STRAW = rgb565(25, 34, 12)
-C_STRAW_D = rgb565(14, 20, 7)
 C_DIM = rgb565(3, 14, 20)
-
+# 朱漆筊杯
+C_LACQUER = rgb565(20, 9, 3)
+C_LACQUER_H = rgb565(24, 17, 6)
+C_LACQUER_D = rgb565(13, 5, 2)
+C_LACQUER_E = rgb565(26, 22, 7)
+C_WOOD = rgb565(24, 40, 13)
+C_WOOD_D = rgb565(19, 30, 9)
+# 黄铜方孔圆钱
+C_BRASS = rgb565(24, 40, 9)
+C_BRASS_H = rgb565(28, 48, 14)
+C_BRASS_D = rgb565(17, 25, 5)
+C_BRASS_RIM = rgb565(26, 44, 10)
+C_INSCRIPT = rgb565(11, 16, 3)
+# 蓍草干燥茎
+C_STRAW = rgb565(26, 47, 17)
+C_STRAW_M = rgb565(22, 37, 11)
+C_STRAW_D = rgb565(15, 24, 6)
+C_STRAW_G = rgb565(21, 42, 15)
+C_PITH = rgb565(29, 57, 24)
+# 线装《周易》
+C_COVER = rgb565(5, 16, 13)
+C_COVER_D = rgb565(3, 10, 9)
+C_COVER_H = rgb565(7, 22, 17)
+C_LABEL = rgb565(28, 54, 22)
+C_INK = rgb565(5, 9, 4)
+C_PAPER = rgb565(29, 57, 26)
+C_PAPER_D = rgb565(25, 45, 17)
+C_THREAD = rgb565(28, 56, 26)
+# 梅花易数竹牌
+C_BAMBOO = rgb565(22, 37, 11)
+C_BAMBOO_H = rgb565(26, 47, 17)
+C_BAMBOO_D = rgb565(15, 24, 6)
+C_CINNABAR = rgb565(20, 9, 3)
 
 def unpack(c):
     return ((c >> 11) & 31, (c >> 5) & 63, c & 31)
@@ -292,10 +315,10 @@ def compute_cast(method, seed):
 C = compute_cast(0, 12345)
 
 
-# ---------------- 3D 器物 ----------------
+# ---------------- 3D 器物（按标准实物形制与配色复刻） ----------------
 def add_jiao(o, flat_up):
-    NU, NV = 7, 3
-    L, Wd, Hh = 30.0, 13.0, 7.0
+    NU, NV = 9, 4
+    L, Wd, Hh = 34.0, 14.0, 9.0
     up = [[0]*(NV+1) for _ in range(NU+1)]
     dn = [[0]*(NV+1) for _ in range(NU+1)]
     for i in range(NU+1):
@@ -307,65 +330,82 @@ def add_jiao(o, flat_up):
             X, Z = u*L, v*w
             up[i][j] = mv(o, X, -0.8 if flat_up else -0.8-h, Z)
             dn[i][j] = mv(o, X, 0.8+h if flat_up else 0.8, Z)
-    cUp = C_WOOD_L if flat_up else C_WOOD
-    cDn = C_WOOD if flat_up else C_WOOD_L
     for i in range(NU):
         for j in range(NV):
-            mf(up[i][j], up[i+1][j], up[i+1][j+1], up[i][j+1], cUp)
-            mf(dn[i][j], dn[i][j+1], dn[i+1][j+1], dn[i+1][j], cDn)
+            tip = (i == 0 or i == NU-1)
+            cU = C_WOOD if tip else (C_LACQUER_H if flat_up else C_LACQUER)
+            if flat_up and NU//2-1 <= i <= NU//2: cU = C_LACQUER_E
+            mf(up[i][j], up[i+1][j], up[i+1][j+1], up[i][j+1], cU)
+            mf(dn[i][j], dn[i][j+1], dn[i+1][j+1], dn[i+1][j], C_WOOD_D if tip else C_LACQUER_D)
     for i in range(NU):
-        mf(up[i][0], up[i+1][0], dn[i+1][0], dn[i][0], C_WOOD)
-        mf(up[i][NV], dn[i][NV], dn[i+1][NV], up[i+1][NV], C_WOOD)
+        mf(up[i][0], up[i+1][0], dn[i+1][0], dn[i][0], C_LACQUER_D)
+        mf(up[i][NV], dn[i][NV], dn[i+1][NV], up[i+1][NV], C_LACQUER_D)
     for j in range(NV):
         mf(up[0][j], dn[0][j], dn[0][j+1], up[0][j+1], C_WOOD)
         mf(up[NU][j], up[NU][j+1], dn[NU][j+1], dn[NU][j], C_WOOD)
 
 
 def add_coin(o, back_up):
-    N = 12
-    R, Q = 15.0, 4.2
-    topO, topI, botO, botI = [], [], [], []
+    N = 16
+    R, Q, G, J = 15.0, 4.2, 15.0*0.86, 4.2*1.55
+    tO, tG, tJ, tI, bO, bI = [], [], [], [], [], []
     for i in range(N):
         a = 2*PI*i/N
         ca, sa = math.cos(a), math.sin(a)
         m = max(abs(ca), abs(sa))
-        topO.append(mv(o, R*ca, -0.9, R*sa))
-        topI.append(mv(o, Q*ca/m, -0.9, Q*sa/m))
-        botO.append(mv(o, R*ca, 0.9, R*sa))
-        botI.append(mv(o, Q*ca/m, 0.9, Q*sa/m))
-    cTop = C_GOLD if back_up else C_COPPER
-    cBot = C_COPPER if back_up else C_GOLD
+        tO.append(mv(o, R*ca, -0.9, R*sa))
+        tG.append(mv(o, G*ca, -0.9, G*sa))
+        tJ.append(mv(o, J*ca/m, -0.9, J*sa/m))
+        tI.append(mv(o, Q*ca/m, -0.9, Q*sa/m))
+        bO.append(mv(o, R*ca, 0.9, R*sa))
+        bI.append(mv(o, Q*ca/m, 0.9, Q*sa/m))
+    meat = C_BRASS_H if back_up else C_BRASS
     for i in range(N):
         j = (i+1) % N
-        mf(topO[i], topO[j], topI[j], topI[i], cTop)
-        mf(botO[i], botI[i], botI[j], botO[j], cBot)
-        mf(topO[i], botO[i], botO[j], topO[j], C_GOLD_D)
+        mf(tO[i], tO[j], tG[j], tG[i], C_BRASS_RIM)
+        mf(tG[i], tG[j], tJ[j], tJ[i], meat)
+        mf(tJ[i], tJ[j], tI[j], tI[i], C_BRASS_RIM)
+        mf(bO[i], bI[i], bI[j], bO[j], C_BRASS_D)
+        mf(tO[i], bO[i], bO[j], tO[j], C_BRASS_D)
+    if not back_up:
+        d = (R+Q)/2
+        for q in range(4):
+            cx = d if q == 2 else (-d if q == 3 else 0)
+            cz = -d if q == 0 else (d if q == 1 else 0)
+            aa = mv(o, cx-2.6, -1.15, cz-2.6); bb = mv(o, cx+2.6, -1.15, cz-2.6)
+            cc = mv(o, cx+2.6, -1.15, cz+2.6); dd = mv(o, cx-2.6, -1.15, cz+2.6)
+            mf(aa, bb, cc, dd, C_INSCRIPT)
 
 
 def add_yarrow(o, t, gm):
-    NS, LEN = 24, 52.0
+    NS, LEN, SP = 49, 52.0, 1.6
     for i in range(NS):
         g = i // 4
-        side = -1.0 if i % 2 == 0 else 1.0
-        spread = 16.0 if gm >= 1 else 3.0
-        x = (i-(NS-1)/2.0)*2.7 + side*spread*(1.0 if gm >= 1 else 0.15)
-        sway = math.sin(t*5.0+i*0.55)*(1.2+(2.6 if gm >= 2 else 0.4))
-        lift = -6.0 if (gm >= 2 and g % 2 == 0) else 0.0
-        z0 = sway + (i % 4)*1.4
-        a = mv(o, x-0.8, lift-LEN/2, z0)
-        b = mv(o, x+0.8, lift-LEN/2, z0)
-        c = mv(o, x+0.8, lift+LEN/2, z0+math.sin(t*4.0+i)*2.0)
-        d = mv(o, x-0.8, lift+LEN/2, z0+math.sin(t*4.0+i)*2.0)
-        mf(a, b, c, d, C_STRAW if i % 3 == 0 else C_STRAW_D)
-        e = mv(o, x+0.8, lift-LEN/2, z0+1.8)
-        f = mv(o, x+0.8, lift+LEN/2, z0+1.8)
+        side = -1.0 if g % 2 == 0 else 1.0
+        spread = 10.0 if gm >= 1 else 1.5
+        x = (i-(NS-1)/2.0)*SP + side*spread*(1.0 if gm >= 1 else 0.2)
+        sway = math.sin(t*5.0+i*0.45)*(1.0+(2.2 if gm >= 2 else 0.3))
+        lift = -5.0 if (gm >= 2 and g % 2 == 0) else 0.0
+        z0 = sway + (i % 4)*1.3
+        z1 = z0 + math.sin(t*4.0+i)*1.6
+        a = mv(o, x-0.75, lift-LEN/2, z0)
+        b = mv(o, x+0.75, lift-LEN/2, z0)
+        c = mv(o, x+0.75, lift+LEN/2, z1)
+        d = mv(o, x-0.75, lift+LEN/2, z1)
+        col = C_STRAW if i % 7 == 0 else (C_STRAW_G if i % 3 == 0 else C_STRAW_M)
+        mf(a, b, c, d, col)
+        e = mv(o, x+0.75, lift-LEN/2, z0+1.8)
+        f = mv(o, x+0.75, lift+LEN/2, z1+1.8)
         mf(b, e, f, c, C_STRAW_D)
+        p0 = mv(o, x-0.75, lift-LEN/2-1.4, z0)
+        p1 = mv(o, x+0.75, lift-LEN/2-1.4, z0)
+        mf(p0, p1, b, a, C_PITH)
 
 
 def add_book(o, flip):
     WX, WZ = 40.0, 30.0
-    base = [mv(o, -WX, 1.6, -WZ), mv(o, WX, 1.6, -WZ),
-            mv(o, WX, 1.6, WZ), mv(o, -WX, 1.6, WZ)]
+    base = [mv(o, -WX, 2.0, -WZ+6), mv(o, WX, 2.0, -WZ+6),
+            mv(o, WX, 2.0, WZ-6), mv(o, -WX, 2.0, WZ-6)]
     mf(base[0], base[1], base[2], base[3], C_COVER)
     lf = [mv(o, -WX+2, 0, -WZ+2), mv(o, -2, 0, -WZ+2),
           mv(o, -2, 0, WZ-2), mv(o, -WX+2, 0, WZ-2)]
@@ -373,6 +413,26 @@ def add_book(o, flip):
     rf = [mv(o, 2, 0, -WZ+2), mv(o, WX-2, 0, -WZ+2),
           mv(o, WX-2, 0, WZ-2), mv(o, 2, 0, WZ-2)]
     mf(rf[0], rf[1], rf[2], rf[3], C_PAPER)
+    lb = [mv(o, -WX+8, -0.5, -WZ+5), mv(o, -WX+16, -0.5, -WZ+5),
+          mv(o, -WX+16, -0.5, WZ-5), mv(o, -WX+8, -0.5, WZ-5)]
+    mf(lb[0], lb[1], lb[2], lb[3], C_LABEL)
+    for k in range(3):
+        a = mv(o, -WX+10.5, -0.7, -WZ+9+k*7)
+        b = mv(o, -WX+13.5, -0.7, -WZ+9+k*7)
+        c = mv(o, -WX+13.5, -0.7, -WZ+11+k*7)
+        d = mv(o, -WX+10.5, -0.7, -WZ+11+k*7)
+        mf(a, b, c, d, C_INK)
+    for col in range(4):
+        for row in range(5):
+            xx, zz = WX-8-col*8, -WZ+7+row*11
+            a = mv(o, xx-2.2, -0.6, zz); b = mv(o, xx+2.2, -0.6, zz)
+            c = mv(o, xx+2.2, -0.6, zz+1.2); d = mv(o, xx-2.2, -0.6, zz+1.2)
+            mf(a, b, c, d, C_INK)
+    for k in range(4):
+        zz = -WZ+6+k*(2*WZ-12)/3.0
+        a = mv(o, WX-3, -0.8, zz-0.9); b = mv(o, WX+1, -0.8, zz-0.9)
+        c = mv(o, WX+1, -0.8, zz+0.9); d = mv(o, WX-3, -0.8, zz+0.9)
+        mf(a, b, c, d, C_THREAD)
     if flip > 0.001:
         a = PI * min(1.0, flip)
         xx = WX-2
@@ -381,24 +441,27 @@ def add_book(o, flip):
              mv(o, 2+xx*math.cos(a), -1.2-4.0*math.sin(a), WZ-2+xx*math.sin(a)),
              mv(o, 2, -1.2, WZ-2)]
         mf(p[0], p[1], p[2], p[3], C_PAPER)
-    for k in range(4):
-        a = mv(o, -WX+6, -0.4, -WZ+8+k*12)
-        b = mv(o, -8, -0.4, -WZ+8+k*12)
-        c = mv(o, -8, -0.4, -WZ+9.5+k*12)
-        d = mv(o, -WX+6, -0.4, -WZ+9.5+k*12)
-        mf(a, b, c, d, C_COVER)
 
 
-def add_cube(o, cx, cy, cz, S, col):
+def add_tile(o, cx, cy, cz, S, code):
+    T = 2.2
     v = []
     for dx, dy, dz in [(-1,-1,-1),(1,-1,-1),(1,1,-1),(-1,1,-1),
                        (-1,-1,1),(1,-1,1),(1,1,1),(-1,1,1)]:
-        v.append(mv(o, cx+dx*S, cy+dy*S, cz+dz*S))
-    mf(v[0], v[1], v[2], v[3], col); mf(v[4], v[5], v[6], v[7], shade_col(col, .72))
-    mf(v[0], v[1], v[5], v[4], shade_col(col, .86))
-    mf(v[3], v[2], v[6], v[7], shade_col(col, .62))
-    mf(v[0], v[3], v[7], v[4], shade_col(col, .78))
-    mf(v[1], v[2], v[6], v[5], shade_col(col, .92))
+        v.append(mv(o, cx+dx*S, cy+dy*S, cz+dz*T))
+    mf(v[0], v[1], v[2], v[3], C_BAMBOO); mf(v[4], v[5], v[6], v[7], C_BAMBOO_D)
+    mf(v[0], v[1], v[5], v[4], C_BAMBOO_H); mf(v[3], v[2], v[6], v[7], C_BAMBOO_D)
+    mf(v[0], v[3], v[7], v[4], C_BAMBOO_D); mf(v[1], v[2], v[6], v[5], C_BAMBOO_H)
+    for k in range(3):
+        y = cy + (2-k)*S*0.55
+        if tri_bits(code, k):
+            mf(mv(o, cx-S*0.7, y-1.3, cz-T-0.2), mv(o, cx+S*0.7, y-1.3, cz-T-0.2),
+               mv(o, cx+S*0.7, y+1.3, cz-T-0.2), mv(o, cx-S*0.7, y+1.3, cz-T-0.2), C_CINNABAR)
+        else:
+            for q in range(2):
+                x0, x1 = (S*0.16, S*0.7) if q else (-S*0.7, -S*0.16)
+                mf(mv(o, x0, y-1.3, cz-T-0.2), mv(o, x1, y-1.3, cz-T-0.2),
+                   mv(o, x1, y+1.3, cz-T-0.2), mv(o, x0, y+1.3, cz-T-0.2), C_CINNABAR)
 
 
 def add_trigram(o, cy, code, col):
@@ -420,30 +483,35 @@ def ease(x):
     return x*x*(3-2*x)
 
 
+# ---------------- 75% 舞台 / 动画场景 ----------------
+FIT = [1.45, 1.85, 1.50, 1.75, 1.92]
+SMALL_FIT = 0.42
+gScene = 1.0
+
+
 def scene_jiao(p):
     land = ease((p-0.72)/0.28)
-    jump = math.sin(PI*min(1.0, p/0.78))*62.0
+    jump = math.sin(PI*min(1.0, p/0.78))*44.0
     for k in range(2):
-        sgn = -1 if k else 1
-        o = ((1-land)*(p*9.0*sgn) + land*(-0.28 if k == 0 else 0.32),
-             (1-land)*(p*7.0*(-sgn)) + land*0.18,
-             (1-land)*(p*5.0*(-sgn)),
-             (-25.0 if k == 0 else 25.0) + (1-land)*math.sin(p*7.0+k)*6.0,
-             40.0-jump,
-             (-10.0 if k == 0 else 10.0))
+        o = ((1-land)*(p*9.0*(1 if not k else -1)) + land*(-0.34 if k == 0 else 0.42),
+             (1-land)*(p*7.0*(-1 if not k else 1)) + land*0.18,
+             (1-land)*(p*5.0*(-1 if not k else 1)),
+             ((24.0 if k else -24.0) + (1-land)*math.sin(p*7.0+k)*5.0)*gScene,
+             ((16.0 if k else -16.0) - jump)*gScene,
+             (12.0 if k else -12.0)*gScene)
         add_jiao(ox(o), C['jiaoFace'][k] == 1)
 
 
 def scene_coins(p):
     land = ease((p-0.70)/0.30)
-    jump = math.sin(PI*min(1.0, p/0.76))*58.0
+    jump = math.sin(PI*min(1.0, p/0.76))*42.0
     for k in range(3):
         o = ((1-land)*p*8.0 + land*(k-1)*0.30,
              (1-land)*(p*13.0+k*1.1) + land*3.0*PI,
              (1-land)*(p*6.0*(-1 if k % 2 else 1)),
-             (k-1)*30.0 + (1-land)*math.sin(p*9.0+k*2)*5.0,
-             34.0-jump + (-5.0 if k == 1 else 3.0),
-             (k-1)*8.0)
+             ((k-1)*30.0 + (1-land)*math.sin(p*9.0+k*2)*5.0)*gScene,
+             ((-15.0 if k == 1 else 9.0) - jump)*gScene,
+             (k-1)*8.0*gScene)
         add_coin(ox(o), C['coins'][15+k] == 1)
 
 
@@ -454,37 +522,39 @@ def scene_meihua(p):
         o = (spin*(-1 if k else 1) + land*0.42,
              spin*0.7 + land*0.24,
              0,
-             -44.0 if k == 0 else 44.0,
-             -6.0-math.sin(PI*min(1.0, p/0.7))*30.0,
+             (44.0 if k else -44.0)*gScene,
+             (-math.sin(PI*min(1.0, p/0.7))*30.0 - 4.0)*gScene,
              0)
-        add_cube(ox(o), 0, 0, 0, 14.0, rgb565(10,30,40) if k else C_AMBER)
+        add_tile(ox(o), 0, 0, 0, 14.0,
+                 code_of(C['yao'], 3) if k else code_of(C['yao'], 0))
     if land > 0.45:
-        q = ox((0,0,0,0,6,0))
-        add_trigram(q, -12, code_of(C['yao'],0), C_BRIGHT)
-        add_trigram(q, 14, code_of(C['yao'],3), C_WHITE)
+        q = ox((0, 0, 0, 0, 0, 0))
+        add_trigram(q, -12, code_of(C['yao'], 0), C_CINNABAR)
+        add_trigram(q, 14, code_of(C['yao'], 3), C_INK)
 
 
 def scene_yarrow(p):
-    o = ox((0.20+math.sin(p*3.0)*0.10, -0.12, 0, 0, 12.0, 0))
+    o = ox((0.20+math.sin(p*3.0)*0.10, -0.12, 0, 0, 3.0*gScene, 0))
     gm = 0 if p < 0.32 else (1 if p < 0.66 else 2)
     add_yarrow(o, p, gm)
 
 
 def scene_book(p):
-    o = ox((-0.24, 0.30+math.sin(p*2.0)*0.04, 0, 0, 8.0, 0))
+    o = ox((-0.24, 0.30+math.sin(p*2.0)*0.04, 0, 0, -5.0*gScene, 0))
     add_book(o, ease((p-0.18)/0.68))
 
 
 def draw_scene(p, small, yshift=0.0):
-    global gScale, gYShift
-    gScale = 0.55 if small else 1.0
+    global gScale, gYShift, gScene
+    gScale = FIT[C['method']] * (SMALL_FIT if small else 1.0)
+    gScene = gScale
     gYShift = yshift
     MV.clear(); MF.clear()
     [scene_jiao, scene_coins, scene_meihua, scene_yarrow, scene_book][C['method']](p)
     render_mesh()
     gScale = 1.0
     gYShift = 0.0
-
+    gScene = 1.0
 
 # ---------------- 卦象 / HUD ----------------
 def draw_hexagram(yao, chg, top, step, Wd):
@@ -533,20 +603,20 @@ def draw_casting(t):
 
 def draw_show(ms):
     p = (ms % 14000)/14000.0
-    draw_scene(p*0.12, True, -48.0)
+    draw_scene(p*0.12, True, -52.0)
     m = C['method']
     if m == 0: tmp = JIAO_CN[C['jiao']]
     elif m == 4: tmp = ANS_SHORT[C['ans']]
     elif m == 2: tmp = "上%d 下%d 动%d" % tuple(C['mh'])
     elif m == 3: tmp = "策 " + "".join(str(v) for v in C['yarrow'])
     else: tmp = "六摇三钱"
-    fb.cn_center(92, tmp, C_AMBER)
-    draw_hexagram(C['yao'], C['chg'], 114, 11, 76)
-    fb.cn_center(188, HEX_NAMES[C['gua']], C_WHITE)
-    fb.en_center(208, "NO.%02d" % (C['gua']+1), C_CYAN, 2)
-    fb.cn_center(224, HEX_DUAN[C['gua']], C_AMBER)
+    fb.cn_center(96, tmp, C_AMBER)
+    draw_hexagram(C['yao'], C['chg'], 114, 9, 76)
+    fb.cn_center(166, HEX_NAMES[C['gua']], C_WHITE)
+    fb.en_center(184, "NO.%02d" % (C['gua']+1), C_CYAN, 2)
+    fb.cn_center(202, HEX_DUAN[C['gua']], C_AMBER)
     if C['zhi'] != C['gua']:
-        fb.text5(196, 186, "->%02d" % (C['zhi']+1), C_BRIGHT)
+        fb.text5(196, 164, "->%02d" % (C['zhi']+1), C_BRIGHT)
 
 
 def render(phase, ms, t=0):

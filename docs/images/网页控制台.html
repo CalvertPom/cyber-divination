@@ -134,12 +134,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
     板子自建热点 <b>DIVINATION</b>（无密码），浏览器打开 <b>192.168.4.1</b>。<br>
     五种起卦法：<b>掷杯筊</b>（抛两片月牙杯筊，圣/笑/阴筊）、<b>六爻金钱卦</b>（三枚铜钱摇六次，辨老阴老阳动爻）、
     <b>梅花易数</b>（先天八卦数起卦、体用动爻）、<b>蓍草大衍筮法</b>（分二挂一揲四归奇，三变成爻、十八变成卦）、
-    <b>答案之书</b>（翻页给一句答案）。<br>
+    <b>答案之书</b>（线装《周易》翻页，答案取自经典卦爻辞与《易传》，手机端标出处与权威注本）。<br>
     点时播放<b>对应 3D 动作</b>，随后定格结果与<b>六爻卦象</b>；屏幕和网页 canvas <b>同步显示同一套画面</b>，
-    手机这里额外给出<b>卦辞、动爻、之卦与白话详解</b>。<br>
+    手机这里额外给出<b>卦辞、动爻、之卦、白话详解与经典出处</b>。<br>
     <b>字体正反</b>：一次反射式分棱镜做的是左右（水平）镜像，所以板子输出前做整帧水平镜像补偿（默认 <b>flip=1 水平镜像</b>），
     透过棱镜看到的字是正的、卦名落在卦象下方。若字上下颠倒或跑到上方，在「分棱镜成像」里换一种翻转即可。<br>
-    画面<b>纯黑背景</b>在棱镜里即透明；除器物、卦象与文字外不画任何光晕。斜看棱镜会把画面压扁或偏移，
+    器物按标准实物形制与配色复刻，主图案<b>居中占据 75% 屏幕</b>（180×180 框）；画面<b>纯黑背景</b>在棱镜里即透明；除器物、卦象与文字外不画任何光晕。斜看棱镜会把画面压扁或偏移，
     用「垂直拉伸」「画面上下」校准，直到字正、卦象居中。<br>
     板子 <b>BOOT</b> 键短按再抽一次，长按切换下一种起卦法。
   </div>
@@ -151,8 +151,33 @@ var M=[
  {cn:"掷杯筊",en:"JIAO"},{cn:"六爻金钱卦",en:"COINS"},{cn:"梅花易数",en:"MEIHUA"},
  {cn:"蓍草大衍筮法",en:"YARROW"},{cn:"答案之书",en:"BOOK"}];
 var JIAO_CN=["阴筊 否","圣筊 允","笑筊 再问"];
-var ANS_SHORT=["可以","再等等","别急","换方向","顺自然","不宜动","放手做","再问一次","静观","把握","需助力","先停止","会好转","别比较","说实话","值得","不值得","等回音","小心","大胆些","先休息","重来","守住","向前"];
-var ANS_FULL=["是的，可以。现在条件已经够了，别再犹豫。","再等等，时机还差一点，急不得。","别急，先把手上的事做完。","换个方向试试，原来那条路走不通。","顺其自然，别强行控制结果。","现在不宜行动，静守为上。","放手去做，顾虑太多反而误事。","心意未定，把问题说清楚再问一次。","静观其变，答案会自己浮现。","把握当下，机会只来一次。","需要别人帮忙，别一个人扛。","先停下来，你已经在透支了。","会好转，最难的一段已经过去。","别和别人比，走自己的节奏。","说实话，你心里早就有答案了。","值得，代价可以承受。","不值得，及时止损更明智。","等一个回音，主动去问没坏处。","小心，细节里藏着坑。","大胆一些，你比自己想的更有把握。","先休息，疲惫时的判断不可靠。","推倒重来，反而更省时间。","守住现有的，别贪多。","向前一步，别回头看。"];
+var ANS_DATA=[
+ ["元亨利贞","《周易·乾》卦辞","乾：元，亨，利，贞","创始、通达、适宜、正固四德俱足，所问之事根本端正，可正固守持。"],
+ ["潜龙勿用","《乾·初九》","初九：潜龙勿用","阳气初生尚在地下，宜潜藏蓄养，不宜此时有所作为。"],
+ ["见龙在田","《乾·九二》","九二：见龙在田，利见大人","才德已显于外，宜寻求有德有位者相助，可有所进展。"],
+ ["终日乾乾","《乾·九三》","九三：君子终日乾乾，夕惕若，厉无咎","位居上下之间，须整日勤勉、入夜仍戒惧，虽危终无咎。"],
+ ["或跃在渊","《乾·九四》","九四：或跃在渊，无咎","进退未定之际，可审时试跃，亦可退处深渊，随机而无咎。"],
+ ["飞龙在天","《乾·九五》","九五：飞龙在天，利见大人","阳刚中正居尊位，正是大展其时，宜与贤者共成其事。"],
+ ["亢龙有悔","《乾·上九》","上九：亢龙有悔","进至极处不知退，必有悔恨；宜收敛锋芒、留有余地。"],
+ ["自强不息","《乾·象传》","天行健，君子以自强不息","天道运行刚健不息，效法之：持续自励、不因疲顿而中止。"],
+ ["厚德载物","《坤·象传》","地势坤，君子以厚德载物","地道宽厚顺承，以敦厚之德包容承载，不争先而能久远。"],
+ ["含章可贞","《坤·六三》","六三：含章可贞，或从王事，无成有终","内含才美而不炫耀，守正不躁；随从大事不居功，反得善终。"],
+ ["括囊无咎","《坤·六四》","六四：括囊，无咎无誉","时当闭塞，宜如束紧囊口般谨言慎行，虽无称誉亦无咎害。"],
+ ["黄裳元吉","《坤·六五》","六五：黄裳元吉","居中守柔、以谦下之德居尊，最为吉祥。"],
+ ["利建侯","《周易·屯》卦辞","屯：元亨利贞，勿用有攸往，利建侯","草创艰难之时不宜远行，宜先立根基、求得助力与组织。"],
+ ["童蒙求我","《周易·蒙》卦辞","蒙：亨。匪我求童蒙，童蒙求我","蒙昧者主动来求教则亨；宜虚心请益，不可自以为是。"],
+ ["有孚光亨","《周易·需》卦辞","需：有孚，光亨，贞吉，利涉大川","险在前而能诚信以待，光明通达；守正则可渡过大川。"],
+ ["利涉大川","《周易·需》卦辞","需：有孚，光亨，贞吉，利涉大川","准备已足、信实守正，可以渡险前行；但须待时而后动。"],
+ ["作事谋始","《讼·象传》","天与水违行，讼；君子以作事谋始","争执源于起初未审慎，凡事务必在开端就把规则与分际议清。"],
+ ["容民畜众","《师·象传》","地中有水，师；君子以容民畜众","兵众藏于民，宜包容蓄养、纪律严明，不可轻启争端。"],
+ ["俭德辟难","《否·象传》","天地不交，否；君子以俭德辟难，不可荣以禄","闭塞之时宜收敛俭约以避患，不可贪求禄位而强求通达。"],
+ ["自昭明德","《晋·象传》","明出地上，晋；君子以自昭明德","如日升地上，宜自己彰明固有之德，稳步上进而不借外力虚饰。"],
+ ["反身修德","《蹇·象传》","山上有水，蹇；君子以反身修德","前路险阻，见险而止，回身反省、修治己德以待时。"],
+ ["见善则迁","《益·象传》","风雷，益；君子以见善则迁，有过则改","见善即刻迁从、有过立即改正，增益之道在于速行。"],
+ ["思患豫防","《既济·象传》","水在火上，既济；君子以思患而豫防之","事虽已成，仍须思其后续之患而预先防备，初吉之后不可松懈。"],
+ ["穷则变","《易传·系辞下》","穷则变，变则通，通则久","走到极处便须变革，变革方能通达，通达方能长久；此时宜求变。"]];
+var ANS_SHORT=[];for(var ai=0;ai<ANS_DATA.length;ai++)ANS_SHORT.push(ANS_DATA[ai][0]);
+var CLASSIC_NOTE='<b>权威注本：</b>魏·王弼《周易注》（楼宇烈校释）、唐·孔颖达《周易正义》（《十三经注疏》本）、宋·程颐《周易程氏传》、南宋·朱熹《周易本义》、唐·李鼎祚《周易集解》；起卦法度本于《易传·系辞上》「大衍之数五十，其用四十有九，分而为二以象两，挂一以象三，揲之以四以象四时」，梅花易数本于邵雍先天八卦数（乾一兑二离三震四巽五坎六艮七坤八）。64 卦卦名、卦辞以《周易》经文为准，白话详解参酌中华书局整理本。器物形制与配色参照博物馆藏品著录、钱币学与明清线装古籍装帧。';
 var YAO_NAME=["初爻","二爻","三爻","四爻","五爻","上爻"];
 var FIVE={"乾":"金","兑":"金","离":"火","震":"木","巽":"木","坎":"水","艮":"土","坤":"土"};
 var SHENG={"金":"水","水":"木","木":"火","火":"土","土":"金"};
@@ -169,7 +194,7 @@ var S={m:0,ph:0,seed:0,t:0,gua:0,zhi:0,jiao:1,ans:0,flip:1,warp:100,shift:0,fps:
 var FLIPS=["不翻转","水平镜像 ★","180° 翻转","垂直镜像"];
 var CAST_MS=2200;
 var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-var W=240,H=240,CX=120,CY=106;
+var W=240,H=240,CX=120,CY=120;
 var animStart=0,cast=null,lastSeed=-1,lastM=-1;
 
 function show(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('show');
@@ -221,9 +246,15 @@ function computeCast(m,seed){
 // ---------- 与固件同构：3D 面片引擎 ----------
 function C5(r,g,b){return [r*255/31,g*255/63,b*255/31];}
 var CL={black:C5(0,0,0),cyan:C5(6,40,50),bright:C5(14,56,62),white:C5(31,63,31),
- amber:C5(31,40,8),gold:C5(30,44,14),goldD:C5(17,27,7),copper:C5(12,30,17),
- wood:C5(24,12,4),woodL:C5(30,22,8),paper:C5(44,42,33),paperD:C5(28,26,20),
- cover:C5(14,9,5),straw:C5(25,34,12),strawD:C5(14,20,7),dim:C5(3,14,20)};
+ amber:C5(31,40,8),dim:C5(3,14,20),
+ lacquer:C5(20,9,3),lacquerH:C5(24,17,6),lacquerD:C5(13,5,2),lacquerE:C5(26,22,7),
+ wood:C5(24,40,13),woodD:C5(19,30,9),
+ brass:C5(24,40,9),brassH:C5(28,48,14),brassD:C5(17,25,5),brassRim:C5(26,44,10),inscript:C5(11,16,3),
+ straw:C5(26,47,17),strawM:C5(22,37,11),strawD:C5(15,24,6),strawG:C5(21,42,15),pith:C5(29,57,24),
+ cover:C5(5,16,13),coverD:C5(3,10,9),coverH:C5(7,22,17),label:C5(28,54,22),ink:C5(5,9,4),
+ paper:C5(29,57,26),paperD:C5(25,45,17),thread:C5(28,56,26),
+ bamboo:C5(22,37,11),bambooH:C5(26,47,17),bambooD:C5(15,24,6),cinnabar:C5(20,9,3)};
+
 function shade(c,f){return [Math.min(255,c[0]*f),Math.min(255,c[1]*f),Math.min(255,c[2]*f)];}
 function css(c){return 'rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')';}
 var MV=[],MF=[],gs=1,gys=0;
@@ -254,72 +285,102 @@ function renderMesh(){
 }
 function triBit(code,k){return (code>>k)&1;}
 function addJiao(o,flatUp){
- var NU=7,NV=3,L=30,Wd=13,Hh=7,up=[],dn=[];
+ var NU=9,NV=4,L=34,Wd=14,Hh=9,up=[],dn=[];
  for(var i=0;i<=NU;i++){var u=-1+2*i/NU,w=Math.sqrt(Math.max(0,1-u*u))*Wd;
   up[i]=[];dn[i]=[];
   for(var j=0;j<=NV;j++){var v=-1+2*j/NV,h=(1-u*u)*(1-v*v)*Hh,X=u*L,Z=v*w;
    up[i][j]=mv(o,X,flatUp?-.8:-.8-h,Z);dn[i][j]=mv(o,X,flatUp?.8+h:.8,Z);}}
- var cU=flatUp?CL.woodL:CL.wood,cD=flatUp?CL.wood:CL.woodL;
  for(i=0;i<NU;i++)for(var j2=0;j2<NV;j2++){
+  var tip=(i===0||i===NU-1),cU=tip?CL.wood:(flatUp?CL.lacquerH:CL.lacquer);
+  if(flatUp&&i>=NU/2-1&&i<=NU/2)cU=CL.lacquerE;
   mf(up[i][j2],up[i+1][j2],up[i+1][j2+1],up[i][j2+1],cU);
-  mf(dn[i][j2],dn[i][j2+1],dn[i+1][j2+1],dn[i+1][j2],cD);}
+  mf(dn[i][j2],dn[i][j2+1],dn[i+1][j2+1],dn[i+1][j2],tip?CL.woodD:CL.lacquerD);}
  for(i=0;i<NU;i++){
-  mf(up[i][0],up[i+1][0],dn[i+1][0],dn[i][0],CL.wood);
-  mf(up[i][NV],dn[i][NV],dn[i+1][NV],up[i+1][NV],CL.wood);}
+  mf(up[i][0],up[i+1][0],dn[i+1][0],dn[i][0],CL.lacquerD);
+  mf(up[i][NV],dn[i][NV],dn[i+1][NV],up[i+1][NV],CL.lacquerD);}
  for(j2=0;j2<NV;j2++){
   mf(up[0][j2],dn[0][j2],dn[0][j2+1],up[0][j2+1],CL.wood);
   mf(up[NU][j2],up[NU][j2+1],dn[NU][j2+1],dn[NU][j2],CL.wood);}
 }
 function addCoin(o,backUp){
- var N=12,R=15,Q=4.2,tO=[],tI=[],bO=[],bI=[];
+ var N=16,R=15,Q=4.2,G=R*.86,J=Q*1.55,tO=[],tG=[],tJ=[],tI=[],bO=[],bI=[];
  for(var i=0;i<N;i++){var a=2*Math.PI*i/N,ca=Math.cos(a),sa=Math.sin(a),
-  mm=Math.max(Math.abs(ca),Math.abs(sa)),oo_x=R*ca,oo_z=R*sa,ii_x=Q*ca/mm,ii_z=Q*sa/mm;
-  tO[i]=mv(o,oo_x,-.9,oo_z);tI[i]=mv(o,ii_x,-.9,ii_z);
-  bO[i]=mv(o,oo_x,.9,oo_z);bI[i]=mv(o,ii_x,.9,ii_z);}
- var cT=backUp?CL.gold:CL.copper,cB=backUp?CL.copper:CL.gold;
+  mm=Math.max(Math.abs(ca),Math.abs(sa));
+  tO[i]=mv(o,R*ca,-.9,R*sa);tG[i]=mv(o,G*ca,-.9,G*sa);
+  tJ[i]=mv(o,J*ca/mm,-.9,J*sa/mm);tI[i]=mv(o,Q*ca/mm,-.9,Q*sa/mm);
+  bO[i]=mv(o,R*ca,.9,R*sa);bI[i]=mv(o,Q*ca/mm,.9,Q*sa/mm);}
+ var meat=backUp?CL.brassH:CL.brass;
  for(i=0;i<N;i++){var j=(i+1)%N;
-  mf(tO[i],tO[j],tI[j],tI[i],cT);mf(bO[i],bI[i],bI[j],bO[j],cB);
-  mf(tO[i],bO[i],bO[j],tO[j],CL.goldD);}
+  mf(tO[i],tO[j],tG[j],tG[i],CL.brassRim);mf(tG[i],tG[j],tJ[j],tJ[i],meat);
+  mf(tJ[i],tJ[j],tI[j],tI[i],CL.brassRim);mf(bO[i],bI[i],bI[j],bO[j],CL.brassD);
+  mf(tO[i],bO[i],bO[j],tO[j],CL.brassD);}
+ if(!backUp){var d=(R+Q)/2;
+  for(var q=0;q<4;q++){var cx=(q===2?d:(q===3?-d:0)),cz=(q===0?-d:(q===1?d:0));
+   var aa=mv(o,cx-2.6,-1.15,cz-2.6),bb=mv(o,cx+2.6,-1.15,cz-2.6),
+    cc2=mv(o,cx+2.6,-1.15,cz+2.6),dd=mv(o,cx-2.6,-1.15,cz+2.6);
+   mf(aa,bb,cc2,dd,CL.inscript);}}
 }
 function addYarrow(o,t,gm){
- var NS=24,LEN=52;
- for(var i=0;i<NS;i++){var g=Math.floor(i/4),side=(i%2===0)?-1:1,
-  spread=gm>=1?16:3,x=(i-(NS-1)/2)*2.7+side*spread*(gm>=1?1:.15),
-  sway=Math.sin(t*5+i*.55)*(1.2+(gm>=2?2.6:.4)),
-  lift=(gm>=2&&g%2===0)?-6:0,z0=sway+(i%4)*1.4,z1=z0+Math.sin(t*4+i)*2;
-  var a=mv(o,x-.8,lift-LEN/2,z0),b=mv(o,x+.8,lift-LEN/2,z0),
-   c=mv(o,x+.8,lift+LEN/2,z1),d=mv(o,x-.8,lift+LEN/2,z1);
-  mf(a,b,c,d,i%3===0?CL.straw:CL.strawD);
-  var e=mv(o,x+.8,lift-LEN/2,z0+1.8),f=mv(o,x+.8,lift+LEN/2,z0+1.8);
-  mf(b,e,f,c,CL.strawD);}
+ var NS=49,LEN=52,SP=1.6;
+ for(var i=0;i<NS;i++){var g=Math.floor(i/4),side=(g%2===0)?-1:1,
+  spread=gm>=1?10:1.5,x=(i-(NS-1)/2)*SP+side*spread*(gm>=1?1:.2),
+  sway=Math.sin(t*5+i*.45)*(1+(gm>=2?2.2:.3)),
+  lift=(gm>=2&&g%2===0)?-5:0,z0=sway+(i%4)*1.3,z1=z0+Math.sin(t*4+i)*1.6;
+  var a=mv(o,x-.75,lift-LEN/2,z0),b=mv(o,x+.75,lift-LEN/2,z0),
+   c=mv(o,x+.75,lift+LEN/2,z1),d=mv(o,x-.75,lift+LEN/2,z1);
+  mf(a,b,c,d,i%7===0?CL.straw:(i%3===0?CL.strawG:CL.strawM));
+  var e=mv(o,x+.75,lift-LEN/2,z0+1.8),f=mv(o,x+.75,lift+LEN/2,z1+1.8);
+  mf(b,e,f,c,CL.strawD);
+  var p0=mv(o,x-.75,lift-LEN/2-1.4,z0),p1=mv(o,x+.75,lift-LEN/2-1.4,z0);
+  mf(p0,p1,b,a,CL.pith);}
 }
 function addBook(o,flip){
  var WX=40,WZ=30;
- var b0=mv(o,-WX,1.6,-WZ),b1=mv(o,WX,1.6,-WZ),b2=mv(o,WX,1.6,WZ),b3=mv(o,-WX,1.6,WZ);
+ var b0=mv(o,-WX,2,-WZ+6),b1=mv(o,WX,2,-WZ+6),b2=mv(o,WX,2,WZ-6),b3=mv(o,-WX,2,WZ-6);
  mf(b0,b1,b2,b3,CL.cover);
  var l0=mv(o,-WX+2,0,-WZ+2),l1=mv(o,-2,0,-WZ+2),l2=mv(o,-2,0,WZ-2),l3=mv(o,-WX+2,0,WZ-2);
  mf(l0,l1,l2,l3,CL.paperD);
  var r0=mv(o,2,0,-WZ+2),r1=mv(o,WX-2,0,-WZ+2),r2=mv(o,WX-2,0,WZ-2),r3=mv(o,2,0,WZ-2);
  mf(r0,r1,r2,r3,CL.paper);
- if(flip>.001){var a=Math.PI*Math.min(1,flip),xx=WX-2;
-  var p0=mv(o,2,-1.2,-WZ+2),p1=mv(o,2+xx*Math.cos(a),-1.2-4*Math.sin(a),-WZ+2+xx*Math.sin(a)),
-   p2=mv(o,2+xx*Math.cos(a),-1.2-4*Math.sin(a),WZ-2+xx*Math.sin(a)),p3=mv(o,2,-1.2,WZ-2);
+ var lb0=mv(o,-WX+8,-.5,-WZ+5),lb1=mv(o,-WX+16,-.5,-WZ+5),
+  lb2=mv(o,-WX+16,-.5,WZ-5),lb3=mv(o,-WX+8,-.5,WZ-5);
+ mf(lb0,lb1,lb2,lb3,CL.label);
+ for(var k=0;k<3;k++){
+  var a1=mv(o,-WX+10.5,-.7,-WZ+9+k*7),b1x=mv(o,-WX+13.5,-.7,-WZ+9+k*7),
+   c1=mv(o,-WX+13.5,-.7,-WZ+11+k*7),d1=mv(o,-WX+10.5,-.7,-WZ+11+k*7);
+  mf(a1,b1x,c1,d1,CL.ink);}
+ for(var col=0;col<4;col++)for(var row=0;row<5;row++){
+  var xx=WX-8-col*8,zz=-WZ+7+row*11;
+  var a2=mv(o,xx-2.2,-.6,zz),b2x=mv(o,xx+2.2,-.6,zz),
+   c2=mv(o,xx+2.2,-.6,zz+1.2),d2=mv(o,xx-2.2,-.6,zz+1.2);
+  mf(a2,b2x,c2,d2,CL.ink);}
+ for(k=0;k<4;k++){
+  var zz2=-WZ+6+k*(2*WZ-12)/3;
+  var a3=mv(o,WX-3,-.8,zz2-.9),b3x=mv(o,WX+1,-.8,zz2-.9),
+   c3=mv(o,WX+1,-.8,zz2+.9),d3=mv(o,WX-3,-.8,zz2+.9);
+  mf(a3,b3x,c3,d3,CL.thread);}
+ if(flip>.001){var a=Math.PI*Math.min(1,flip),xx2=WX-2;
+  var p0=mv(o,2,-1.2,-WZ+2),p1=mv(o,2+xx2*Math.cos(a),-1.2-4*Math.sin(a),-WZ+2+xx2*Math.sin(a)),
+   p2=mv(o,2+xx2*Math.cos(a),-1.2-4*Math.sin(a),WZ-2+xx2*Math.sin(a)),p3=mv(o,2,-1.2,WZ-2);
   mf(p0,p1,p2,p3,CL.paper);}
- for(var k=0;k<4;k++){
-  var a1=mv(o,-WX+6,-.4,-WZ+8+k*12),b1x=mv(o,-8,-.4,-WZ+8+k*12),
-   c1=mv(o,-8,-.4,-WZ+9.5+k*12),d1=mv(o,-WX+6,-.4,-WZ+9.5+k*12);
-  mf(a1,b1x,c1,d1,CL.cover);}
 }
-function addCube(o,cx,cy,cz,S,col){
- var v=[];
- v[0]=mv(o,cx-S,cy-S,cz-S);v[1]=mv(o,cx+S,cy-S,cz-S);
- v[2]=mv(o,cx+S,cy+S,cz-S);v[3]=mv(o,cx-S,cy+S,cz-S);
- v[4]=mv(o,cx-S,cy-S,cz+S);v[5]=mv(o,cx+S,cy-S,cz+S);
- v[6]=mv(o,cx+S,cy+S,cz+S);v[7]=mv(o,cx-S,cy+S,cz+S);
- mf(v[0],v[1],v[2],v[3],col);mf(v[4],v[5],v[6],v[7],shade(col,.72));
- mf(v[0],v[1],v[5],v[4],shade(col,.86));mf(v[3],v[2],v[6],v[7],shade(col,.62));
- mf(v[0],v[3],v[7],v[4],shade(col,.78));mf(v[1],v[2],v[6],v[5],shade(col,.92));
-}
+function addTile(o,cx,cy,cz,S,code){
+ var T=2.2,v=[];
+ v[0]=mv(o,cx-S,cy-S,cz-T);v[1]=mv(o,cx+S,cy-S,cz-T);
+ v[2]=mv(o,cx+S,cy+S,cz-T);v[3]=mv(o,cx-S,cy+S,cz-T);
+ v[4]=mv(o,cx-S,cy-S,cz+T);v[5]=mv(o,cx+S,cy-S,cz+T);
+ v[6]=mv(o,cx+S,cy+S,cz+T);v[7]=mv(o,cx-S,cy+S,cz+T);
+ mf(v[0],v[1],v[2],v[3],CL.bamboo);mf(v[4],v[5],v[6],v[7],CL.bambooD);
+ mf(v[0],v[1],v[5],v[4],CL.bambooH);mf(v[3],v[2],v[6],v[7],CL.bambooD);
+ mf(v[0],v[3],v[7],v[4],CL.bambooD);mf(v[1],v[2],v[6],v[5],CL.bambooH);
+ for(var k=0;k<3;k++){var y=cy+(2-k)*S*.55;
+  if(triBit(code,k)){
+   mf(mv(o,cx-S*.7,y-1.3,cz-T-.2),mv(o,cx+S*.7,y-1.3,cz-T-.2),
+    mv(o,cx+S*.7,y+1.3,cz-T-.2),mv(o,cx-S*.7,y+1.3,cz-T-.2),CL.cinnabar);
+  }else{
+   for(var q=0;q<2;q++){var x0=q?S*.16:-S*.7,x1=q?S*.7:-S*.16;
+    mf(mv(o,x0,y-1.3,cz-T-.2),mv(o,x1,y-1.3,cz-T-.2),
+     mv(o,x1,y+1.3,cz-T-.2),mv(o,x0,y+1.3,cz-T-.2),CL.cinnabar);}}}}
 function addTrigram(o,cy,code,col){
  var Wd=34,Hh=3.4;
  for(var k=0;k<3;k++){var y=cy+(2-k)*6.5;
@@ -334,36 +395,40 @@ function addTrigram(o,cy,code,col){
 }
 function ease(x){return x<0?0:(x>1?1:x*x*(3-2*x));}
 function codeOfC(y,b){return y[b]+2*y[b+1]+4*y[b+2];}
+var FIT=[1.45,1.85,1.50,1.75,1.92],SMALL_FIT=.42,gScene=1;
 function drawScene(p,small,yShift){
- gs=small?.55:1;gys=yShift||0;MV=[];MF=[];var c=cast;
- var land=ease((p-.72)/.28),jump=Math.sin(Math.PI*Math.min(1,p/.78))*62;
+ var sc=FIT[S.m]*(small?SMALL_FIT:1);gs=sc;gScene=sc;gys=yShift||0;
+ MV=[];MF=[];var c=cast;
+ var land=ease((p-.72)/.28),jump=Math.sin(Math.PI*Math.min(1,p/.78))*44;
  if(S.m===0){
-  for(var k=0;k<2;k++){var o={yaw:(1-land)*(p*9*(k?-1:1))+land*(k?.32:-.28),
+  for(var k=0;k<2;k++){var o={yaw:(1-land)*(p*9*(k?-1:1))+land*(k?.42:-.34),
    pitch:(1-land)*(p*7*(k?1:-1))+land*.18,roll:(1-land)*(p*5*(k?1:-1)),
-   tx:(k?25:-25)+(1-land)*Math.sin(p*7+k)*6,ty:40-jump,tz:(k?10:-10)};
+   tx:((k?24:-24)+(1-land)*Math.sin(p*7+k)*5)*gScene,
+   ty:((k?16:-16)-jump)*gScene,tz:(k?12:-12)*gScene};
    addJiao(ox(o),c.jiaoFace[k]===1);}
  }else if(S.m===1){
-  var l2=ease((p-.70)/.30),j2=Math.sin(Math.PI*Math.min(1,p/.76))*58;
+  var l2=ease((p-.70)/.30),j2=Math.sin(Math.PI*Math.min(1,p/.76))*42;
   for(k=0;k<3;k++){var o2={yaw:(1-l2)*p*8+l2*(k-1)*.30,
    pitch:(1-l2)*(p*13+k*1.1)+l2*3*Math.PI,roll:(1-l2)*(p*6*(k%2?-1:1)),
-   tx:(k-1)*30+(1-l2)*Math.sin(p*9+k*2)*5,ty:34-j2+(k===1?-5:3),tz:(k-1)*8};
+   tx:((k-1)*30+(1-l2)*Math.sin(p*9+k*2)*5)*gScene,
+   ty:((k===1?-15:9)-j2)*gScene,tz:(k-1)*8*gScene};
    addCoin(ox(o2),c.coins[15+k]===1);}
  }else if(S.m===2){
   var l3=ease((p-.62)/.38),spin=(1-l3)*p*11;
   for(k=0;k<2;k++){var o3={yaw:spin*(k?-1:1)+l3*.42,pitch:spin*.7+l3*.24,roll:0,
-   tx:(k?44:-44),ty:-6-Math.sin(Math.PI*Math.min(1,p/.7))*30,tz:0};
-   addCube(ox(o3),0,0,0,14,k?C5(10,30,40):CL.amber);}
-  if(l3>.45){var oq={yaw:0,pitch:0,roll:0,tx:0,ty:6,tz:0};
-   addTrigram(ox(oq),-12,codeOfC(c.yao,0),CL.bright);
-   addTrigram(ox(oq),14,codeOfC(c.yao,3),CL.white);}
+   tx:(k?44:-44)*gScene,ty:(-Math.sin(Math.PI*Math.min(1,p/.7))*30-4)*gScene,tz:0};
+   addTile(ox(o3),0,0,0,14,k?codeOfC(c.yao,3):codeOfC(c.yao,0));}
+  if(l3>.45){var oq={yaw:0,pitch:0,roll:0,tx:0,ty:0,tz:0};
+   addTrigram(ox(oq),-12,codeOfC(c.yao,0),CL.cinnabar);
+   addTrigram(ox(oq),14,codeOfC(c.yao,3),CL.ink);}
  }else if(S.m===3){
-  var o4={yaw:.20+Math.sin(p*3)*.10,pitch:-.12,roll:0,tx:0,ty:12,tz:0};
+  var o4={yaw:.20+Math.sin(p*3)*.10,pitch:-.12,roll:0,tx:0,ty:3*gScene,tz:0};
   addYarrow(ox(o4),p,p<.32?0:(p<.66?1:2));
  }else{
-  var o5={yaw:-.24,pitch:.30+Math.sin(p*2)*.04,roll:0,tx:0,ty:8,tz:0};
+  var o5={yaw:-.24,pitch:.30+Math.sin(p*2)*.04,roll:0,tx:0,ty:-5*gScene,tz:0};
   addBook(ox(o5),ease((p-.18)/.68));
  }
- renderMesh();gs=1;gys=0;
+ renderMesh();gs=1;gys=0;gScene=1;
 }
 
 // ---------- 2D 文字 / 卦象（与板子同位置） ----------
@@ -397,18 +462,18 @@ function draw(t){
   textC('起卦中',210,'#ffb454',15);
   ctx.fillStyle='#2d6a78';ctx.fillRect(40,232,160*p,1);
  }else{
-  drawScene((t%14000)/14000*.12,true,-48);
+  drawScene((t%14000)/14000*.12,true,-52);
   var phrase='';
   if(S.m===0)phrase=JIAO_CN[c.jiao];
   else if(S.m===4)phrase=ANS_SHORT[c.ans];
   else if(S.m===2)phrase='上'+c.mh[0]+' 下'+c.mh[1]+' 动'+c.mh[2];
   else if(S.m===3)phrase='策 '+c.yarrow.join('');
   else phrase='六摇三钱';
-  textC(phrase,92,'#ffb454',15);
-  drawHex(c.yao,c.chg,114,11,76);
-  textC(HEX[c.gua].n,188,'#f5e6c8',15);
-  monoC('NO.'+('0'+(c.gua+1)).slice(-2),208,'#5fcfef',12);
-  textC(HEX[c.gua].duan,224,'#ffb454',15);
+  textC(phrase,96,'#ffb454',15);
+  drawHex(c.yao,c.chg,114,9,76);
+  textC(HEX[c.gua].n,166,'#f5e6c8',15);
+  monoC('NO.'+('0'+(c.gua+1)).slice(-2),184,'#5fcfef',12);
+  textC(HEX[c.gua].duan,202,'#ffb454',15);
  }
 }
 
@@ -459,9 +524,13 @@ function methodDetail(c){
   h+='</div>';
   h+='<div class="txt">大衍之数五十，其用四十有九。每一爻经<b>分二、挂一、揲四、归奇</b>三变，得三十六/三十二/二十八/二十四策，除以四即 9 老阳、8 少阴、7 少阳、6 老阴；六爻共十八变而成卦，9 与 6 为动爻。</div>';
  }else{
-  h+='<div class="kv"><span>答案之书</span><b>'+ANS_SHORT[c.ans]+'</b></div>';
-  h+='<div class="txt" style="font-size:15px;color:#ffd08a">「'+ANS_FULL[c.ans]+'」</div>';
-  h+='<div class="txt">答案之书翻页给一句直白的回应；下方同时按翻页之数起一卦，可作参详。心诚则灵，玩笑为宜。</div>';
+  var ad=ANS_DATA[c.ans];
+  h+='<div class="kv"><span>答案之书 · 经典</span><b>线装《周易》</b></div>';
+  h+='<div class="kv"><span>所得之句</span><b>「'+ad[0]+'」</b></div>';
+  h+='<div class="kv"><span>出处</span><b>'+ad[1]+'</b></div>';
+  h+='<div class="txt" style="font-size:15px;color:#ffd08a">原句：'+ad[2]+'</div>';
+  h+='<div class="txt"><b>白话：</b>'+ad[3]+'</div>';
+  h+='<div class="txt">'+CLASSIC_NOTE+'</div>';
  }
  return h;
 }
@@ -488,6 +557,7 @@ function renderCards(){
  d+='<div class="kv"><span>之卦</span><b>'+(c.zhi!==c.gua?HEX[c.zhi].n:'无（本卦不变）')+'</b></div>';
  d+='<div class="txt"><b>白话详解：</b>'+g.detail+'</div>';
  d+='<h2 style="margin-top:14px">本次起卦记录</h2>'+methodDetail(c);
+ d+='<div class="txt" style="margin-top:10px">'+CLASSIC_NOTE+'</div>';
  d+='<div class="mini">结果由同一 seed 在板子与手机端各自复算，画面与卦象严格一致；本详解仅在手机显示。卜卦为文化娱乐，请勿据此作重大决定。</div>';
  document.getElementById('detCard').innerHTML=d;
 }

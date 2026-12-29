@@ -103,7 +103,7 @@ echo 完成！板子重启后：
 echo   手机连 WiFi 热点 Divination（无密码）
 echo   浏览器打开 http://192.168.4.1
 echo   选 掷杯筊 / 六爻金钱卦 / 梅花易数 / 蓍草大衍筮法 / 答案之书
-echo   点「抽」看 3D 动作、结果与卦象；手机另有卦辞详解
+echo   点「抽」看 3D 动作、结果与卦象；手机另有卦辞详解与经典出处
 echo   默认整帧水平镜像补偿，字在分棱镜里看是正的
 echo   BOOT 键：短按直接起一卦，长按换下一种起卦法
 echo.
@@ -118,15 +118,16 @@ w(os.path.join(PKG, "先看我.txt"), """卜 · 3D 卜卦台  一键包
 
 【烧录完怎么玩】
 1. 板子重启后屏幕是纯黑背景（透过分棱镜就是透明），中央悬浮一件会动的
-   3D 器物，下方是「卜 / 请选方式」。
+   3D 器物（按标准实物形制与配色复刻，居中占屏幕 75%），下方是「卜 / 请选方式」。
 2. 手机 WiFi 连热点 Divination（无密码），提示无互联网时选「保持连接」。
 3. 浏览器打开 http://192.168.4.1
 4. 选起卦法：掷杯筊 / 六爻金钱卦 / 梅花易数 / 蓍草大衍筮法 / 答案之书，
    点「抽 · 起卦」。板子播放对应 3D 动作（抛杯筊、摇铜钱、数起卦、
    分蓍草、翻书页），2.2 秒后定格结果与六爻卦象；手机 canvas 同步显示
    同一套画面。
-5. 手机比板子多显示：卦辞、卦象构成（上下卦）、动爻、之卦、白话详解，
-   以及本次起卦的完整记录（六摇三钱 / 六爻策数 / 体用生克等）。
+5. 手机比板子多显示：卦辞、卦象构成（上下卦）、动爻、之卦、白话详解、
+   《周易》经典依据与权威注本，以及本次起卦的完整记录。
+   答案之书按线装《周易》复刻，24 句答案全部出自《周易》经传并标注出处。
 6. 「PRISM IMAGING / 分棱镜成像」默认「水平镜像 ★」：一次反射式棱镜做
    左右（水平）镜像（不是 180 度旋转、也不是上下镜像），板子已做整帧
    水平镜像补偿，透过棱镜看到的字是正的、卦名与简断在卦象下方。
@@ -139,7 +140,7 @@ w(os.path.join(PKG, "先看我.txt"), """卜 · 3D 卜卦台  一键包
 · 想用官方图形工具：看 firmware/烧录地址与设置.txt 和《卜-从买到玩.html》第 5 节。
 · 界面图/ 里有五种起卦法的 3D 动作与结果实际画面、LCD 水平镜像原始输出对照、
   成像对照、总览与手机控制台示意、网页离线预览。
-· 源码/ 里是完整 Arduino 工程、64 卦数据、字模与各生成脚本。
+· 源码/ 里是完整 Arduino 工程、64 卦数据、字模与各生成脚本（含 V1.1 三端同构补丁）。
 · 包可以解压到任何路径（中文、带空格都行），bat 不会乱码。
 
 卜卦为传统文化娱乐与 3D 显示演示，请勿据此作重大决定。
@@ -157,7 +158,8 @@ for fn in os.listdir(SRC):
     if fn.endswith((".ino", ".h")):
         cp(os.path.join(SRC, fn), os.path.join(PKG, "源码", fn))
 for fn in ("gen_hex.py", "gen_font.py", "inject_hex.py", "gen_bu_preview.py",
-           "gen_bu_ui.py", "gen_bu_doc.py", "build_bu_pkg.py", "build_bu_repo.py"):
+           "gen_bu_ui.py", "gen_bu_doc.py", "build_bu_pkg.py", "build_bu_repo.py",
+           "patch_v11.py", "push_bu_repo.py"):
     p = os.path.join(ROOT, fn)
     if os.path.exists(p): cp(p, os.path.join(PKG, "源码", fn))
 w(os.path.join(PKG, "源码", "编译烧录说明.txt"), """卜 · 3D 卜卦台  源码编译说明
@@ -182,12 +184,15 @@ esptool.exe --chip esp32s3 --port COM3 --baud 460800 --before default_reset --af
   gen_bu_doc.py     -> 《卜-从买到玩.html》
   build_bu_pkg.py   -> 一键包与 zip
   build_bu_repo.py  -> GitHub 仓库内容（源码、CI、Pages、Release 素材）
+  patch_v11.py      -> V1.1 三端同构补丁（标准实物配色/经典答案/75% 舞台）
 
 AP 热点 Divination（无密码）-> http://192.168.4.1
 接口：/s 状态（m/ph/seed/gua/zhi/jiao/ans/flip/warp/shift/fps）
       /a?act=method&id=0..4；/a?act=cast&m=0..4&seed=..；/a?act=again；
       /a?act=flip&v=0..3；/a?act=warp&v=100..220；/a?act=shift&v=-60..60；/a?act=cal
 
+V1.1 画面：器物按标准实物形制与配色复刻，主图案居中占 75% 屏幕（180x180 框）；
+答案之书以线装《周易》呈现，24 句答案取自《周易》经传，手机标出处与权威注本。
 分棱镜成像：屏幕纯黑即透明；一次反射式分棱镜做左右（水平）镜像，所以逻辑画面在
 推屏前按 flipMode 整帧补偿：0 不翻转 / 1 水平镜像（默认）/ 2 180 度 / 3 垂直镜像。
 prismWarp / prismShift 用 xLut、yLut 查表实现垂直预拉伸与平移，25 FPS 无开销。
@@ -249,7 +254,8 @@ os.makedirs(SRCOUT, exist_ok=True)
 for fn in os.listdir(SRC):
     if fn.endswith((".ino", ".h")): cp(os.path.join(SRC, fn), os.path.join(SRCOUT, fn))
 for fn in ("gen_hex.py", "gen_font.py", "inject_hex.py", "gen_bu_preview.py",
-           "gen_bu_ui.py", "gen_bu_doc.py", "build_bu_pkg.py", "build_bu_repo.py"):
+           "gen_bu_ui.py", "gen_bu_doc.py", "build_bu_pkg.py", "build_bu_repo.py",
+           "patch_v11.py", "push_bu_repo.py"):
     p = os.path.join(ROOT, fn)
     if os.path.exists(p): cp(p, os.path.join(SRCOUT, fn))
 

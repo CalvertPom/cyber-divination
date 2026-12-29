@@ -65,11 +65,11 @@ def overview():
     d.line([(56, 128), (W - 56, 128)], fill=LINE, width=2)
 
     cards = [
-        ("screen-cast-jiao.png", "① 掷杯筊 JIAO", "月牙木片抛落翻转 · 阴筊/圣筊/笑筊"),
-        ("screen-cast-coins.png", "② 六爻金钱卦 COINS", "三枚铜钱摇六次 · 方孔钱立体翻转"),
-        ("screen-cast-meihua.png", "③ 梅花易数 MEIHUA", "数字方片旋转 · 落定叠出上下卦"),
-        ("screen-cast-yarrow.png", "④ 蓍草大衍 YARROW", "四四数之 · 分二/挂一/揲四/归奇"),
-        ("screen-cast-book.png", "⑤ 答案之书 BOOK", "书页绕脊翻动 · 随机一句回应"),
+        ("screen-cast-jiao.png", "① 掷杯筊 JIAO", "朱漆月牙筊杯 · 阴筊/圣筊/笑筊"),
+        ("screen-cast-coins.png", "② 六爻金钱卦 COINS", "黄铜方孔圆钱 · 外郭内郭字口"),
+        ("screen-cast-meihua.png", "③ 梅花易数 MEIHUA", "竹木数牌 + 先天八卦数 · 卦塔"),
+        ("screen-cast-yarrow.png", "④ 蓍草大衍 YARROW", "49 根干茎 · 分二/挂一/揲四/归奇"),
+        ("screen-cast-book.png", "⑤ 答案之书 BOOK", "磁青线装《周易》 · 经典经传作答"),
         ("screen-show-jiao.png", "结果与卦象 SHOW", "器物 + 结果短语 + 六爻 + 卦名简断"),
     ]
     SZ = 460
@@ -83,9 +83,9 @@ def overview():
         d.text((x + 2, y + SZ + 38), sub, font=F(14), fill=DIM)
     y = 158 + 2 * (SZ + 92) + 6
     d.line([(56, y), (W - 56, y)], fill=LINE, width=1)
-    d.text((56, y + 16), "五种起卦法各有专属 3D 动作；手机点「抽」后板子与手机用同一 seed 复算，画面/卦象严格一致",
+    d.text((56, y + 16), "器物形制与配色按标准实物复刻，主图案居中占 75% 屏幕；同一 seed 两端复算，画面/卦象严格一致",
            font=F(21), fill=CYAN)
-    d.text((56, y + 54), "手机额外显示卦辞、卦象构成、动爻、之卦、白话详解与本次起卦完整记录（六摇三钱、六爻策数、体用生克等）",
+    d.text((56, y + 54), "答案取自《周易》经传，手机标出处与权威注本；另有卦辞、动爻、之卦、白话详解与完整记录",
            font=F(17), fill=DIM)
     # 分棱镜成像对照
     y2 = y + 112
@@ -172,12 +172,12 @@ def webui():
     d.text((32, 1262), "卦辞：家人，利女贞。", font=F(13, True), fill="#ffd08a")
     for i, t in enumerate([
         "白话详解：家道正则天下定，先安内而后外；",
-        "本次起卦记录：答案之书翻页 → 先休息；",
-        "六摇三钱 / 六爻策数 / 体用生克随起卦法展示"]):
+        "本次起卦记录：答案之书 → 反身修德；",
+        "经典依据：王弼注 / 孔颖达正义 / 朱熹本义"]):
         d.text((32, 1288 + i * 24), t, font=F(12), fill="#9fc4d6")
     d.line([(20, 1414), (480, 1414)], fill="#14384a")
     for i, t in enumerate([
-        "纯黑背景经分棱镜即透明，只悬浮器物、结果与卦象",
+        "器物按标准实物复刻，主图案居中占 75% 屏幕",
         "默认水平镜像 ★：一次反射棱镜只做左右镜像，字正",
         "板子热点 Divination（无密码）→ 浏览器 192.168.4.1",
         "BOOT 键短按直接起一卦，长按换下一种起卦法"]):

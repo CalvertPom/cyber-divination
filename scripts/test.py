@@ -35,7 +35,11 @@ for token in ("__builtin_bswap16", "gYShift", "xLut", "yLut", "renderMesh",
               "prismWarp", "prismShift", "computeCast", "HEX_BY_CODE", "N_ANS"):
     check(token in ino, "Missing implementation token: " + token)
 check("pixel format: fb little-endian" in ino, "serial log must state pixel format")
-check("gys" in web and "drawScene((t%14000)/14000*.12,true,-48)" in web.replace(" ", ""),
+for token in ("FIT[5]", "STAGE_BOX", "C_LACQUER", "C_BRASS", "C_STRAW_M", "C_COVER", "ANS_SHORT[24]"):
+    check(token in ino or token in cfg, "Missing V1.1 token: " + token)
+check("元亨利贞" in ino and "穷则变" in web and "CLASSIC_NOTE" in web,
+      "classic Zhouyi answers and authority notes required")
+check("gys" in web and "drawScene((t%14000)/14000*.12,true,-52)" in web.replace(" ", ""),
       "web must mirror show-stage 3D shift")
 for act in ("act=method&id=", "act=cast&m=", "act=again", "act=flip&v=",
             "act=warp&v=", "act=shift&v=", "act=cal"):

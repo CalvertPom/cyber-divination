@@ -40,11 +40,11 @@ figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65;text-a
 
 BODY = r"""
 <h1>卜 · 3D 卜卦台：从买到玩</h1>
-<p>版本：V1.0 · 适用于 <b>ESP32-S3 N16R8（16MB Flash + 8MB PSRAM）+ 1.54 英寸 ST7789 240×240 SPI 屏</b>，
+<p>版本：V1.1 · 适用于 <b>ESP32-S3 N16R8（16MB Flash + 8MB PSRAM）+ 1.54 英寸 ST7789 240×240 SPI 屏</b>，
 透过<b>分棱镜</b>观察。屏幕<b>纯黑背景在棱镜里就是透明</b>，所以画面里只悬浮 3D 器物、结果文字与六爻卦象。
 手机连热点后可选 <b>掷杯筊 / 六爻金钱卦 / 梅花易数 / 蓍草大衍筮法 / 答案之书</b> 五种起卦法，点「抽」，
 板子播放对应的 <b>3D 动作</b>（抛杯筊、摇铜钱、数起卦、分蓍草、翻书页），随后定格结果与卦象；
-手机 canvas <b>同步显示同一套画面</b>，并额外给出卦辞、动爻、之卦与白话详解。
+手机 canvas <b>同步显示同一套画面</b>，并额外给出卦辞、动爻、之卦、白话详解与经典出处。
 本指引与全部图片都在本地，双击即可离线阅读。</p>
 
 <figure><img src="界面图/ui-overview.png" alt="界面总览">
@@ -62,7 +62,18 @@ BODY = r"""
 <div class="note">
 <b>关于颜色：</b>帧缓冲是标准小端 RGB565，推屏前 <code>frameOut()</code> 统一 <code>__builtin_bswap16</code>
 转成大端再交给 <code>SPI.writeBytes()</code>，与既有项目 <code>BSWAP16</code> 一致；少了这步会出现整帧彩虹油膜色。
-本项目的木红、古铜、米纸、青蓝卦爻都是按真实器物配色取的，不画球外光晕、不用程序化噪声编颜色。
+V1.1 器物配色按标准实物复刻，不用程序化噪声编颜色：筊杯朱漆 <code>#A3241B</code> / 木胎 <code>#C9A26A</code>、
+黄铜钱 <code>#C9A24B</code> / 字口 <code>#5A3F1C</code>、蓍草茎 <code>#B49457</code>、
+磁青书衣 <code>#27406E</code> / 题签 <code>#E8D9B0</code> / 内页 <code>#EFE6D0</code>。
+形制依据：国立台湾历史博物馆「木製筊杯組」著录、乾隆通宝钱币学资料、《易传·系辞上》大衍章与明清线装书装帧文献。
+</div>
+
+<div class="note">
+<b>关于经典依据与画面占比：</b>「答案之书」按明清线装《周易》复刻（磁青书衣、米黄题签、竖排墨字、四眼订线），
+24 句答案全部取自《周易》卦爻辞与《易传》，如「元亨利贞」「潜龙勿用」「自强不息」「厚德载物」「穷则变」，
+手机详解逐句标出处并列出权威注本（王弼《周易注》、孔颖达《周易正义》、程颐《周易程氏传》、朱熹《周易本义》、李鼎祚《周易集解》）。
+主图案<b>严格居中、占据分棱镜屏幕 75%</b>（240×240 中的 180×180 框，边界 30~210），
+五种落地态实测外接框 167~175 px 宽、中心 (117~124, 116~124)；文字排在框内上下缘。
 </div>
 
 <div class="note">
@@ -172,44 +183,45 @@ SPI MODE <b>DIO</b>、SPEED <b>80MHz</b>、Flash Size <b>16MB</b>，四行全部
 
 <h3>① 掷杯筊 JIAO</h3>
 <div class="shots">
-<figure><img src="界面图/screen-cast-jiao.png" alt="抛杯筊"><figcaption>两片月牙杯筊抛起、翻滚、落地。</figcaption></figure>
+<figure><img src="界面图/screen-cast-jiao.png" alt="抛杯筊"><figcaption>两片朱漆月牙筊杯抛起、翻滚、落地。</figcaption></figure>
 <figure><img src="界面图/screen-show-jiao.png" alt="圣筊与卦象"><figcaption>结果短语 + 六爻卦象 + 卦名简断。</figcaption></figure>
 </div>
-<p>两片月牙木片落地朝向：<b>一平一凸 = 圣筊（允）</b>、两平 = 笑筊（再问）、两凸 = 阴筊（否）。
+<p>朱漆木胎、中央圆凸两端尖椎，平坦面为阳、浮凸面为阴；两片落地朝向：<b>一平一凸 = 圣筊（允）</b>、两平 = 笑筊（再问）、两凸 = 阴筊（否）。
 落定之数同时起一卦供参详；手机详解里给出两片各自朝向与筊相释义。</p>
 
 <h3>② 六爻金钱卦 COINS</h3>
 <div class="shots">
-<figure><img src="界面图/screen-cast-coins.png" alt="摇铜钱"><figcaption>三枚带方孔的立体铜钱翻转摇落。</figcaption></figure>
+<figure><img src="界面图/screen-cast-coins.png" alt="摇铜钱"><figcaption>三枚黄铜方孔圆钱（乾隆通宝式）翻转摇落。</figcaption></figure>
 <figure><img src="界面图/screen-show-coins.png" alt="结果与动爻"><figcaption>六爻结果、动爻标记与之卦提示。</figcaption></figure>
 </div>
-<p>三枚铜钱摇六次，自初爻至上爻成卦。<b>背为阳、字为阴</b>：一背少阳、二背少阴、三背<b>老阳（动爻）</b>、
+<p>外圆内方、内外郭与字口齐备，黄铜包浆色；三枚铜钱摇六次，自初爻至上爻成卦。<b>背为阳、字为阴</b>：一背少阳、二背少阴、三背<b>老阳（动爻）</b>、
 无背<b>老阴（动爻）</b>；动爻变后得之卦。手机详解列出六摇每摇的「背/字」组合。</p>
 
 <h3>③ 梅花易数 MEIHUA</h3>
 <div class="shots">
-<figure><img src="界面图/screen-cast-meihua.png" alt="数起卦"><figcaption>两枚数字方片旋转落定。</figcaption></figure>
+<figure><img src="界面图/screen-cast-meihua.png" alt="数起卦"><figcaption>两枚竹木数牌旋转落定，中央叠出卦塔。</figcaption></figure>
 <figure><img src="界面图/screen-show-meihua.png" alt="卦塔与卦象"><figcaption>上/下/动数、卦象与简断。</figcaption></figure>
 </div>
-<p>先天八卦数（乾一兑二离三震四巽五坎六艮七坤八）取上卦、下卦与动爻；
+<p>相传邵雍《梅花易数》以先天八卦数（乾一兑二离三震四巽五坎六艮七坤八）取上卦、下卦与动爻；
 不动之卦为体、动爻所在之卦为用，按五行生克断体用关系。手机详解给出上/下卦名、起卦之数、动爻与体用结论。</p>
 
 <h3>④ 蓍草大衍筮法 YARROW</h3>
 <div class="shots">
-<figure><img src="界面图/screen-cast-yarrow.png" alt="分蓍草"><figcaption>24 根蓍草分二、揲四、成组摆动。</figcaption></figure>
+<figure><img src="界面图/screen-cast-yarrow.png" alt="分蓍草"><figcaption>49 根干燥蓍草茎分二、揲四、成组摆动。</figcaption></figure>
 <figure><img src="界面图/screen-show-yarrow.png" alt="策数与卦象"><figcaption>六爻策数 9/8/7/6 与卦象。</figcaption></figure>
 </div>
-<p>大衍之数五十，其用四十有九。每爻经<b>分二、挂一、揲四、归奇</b>三变，
+<p>《易传·系辞上》：「大衍之数五十，其用四十有九」。49 根硬挺圆杆，断口露髓；每爻经<b>分二、挂一、揲四、归奇</b>三变，
 得 36/32/28/24 策，除以四即 <b>9 老阳、8 少阴、7 少阳、6 老阴</b>；六爻共十八变而成卦，9 与 6 为动爻。
 手机详解逐爻列出策数。</p>
 
 <h3>⑤ 答案之书 BOOK</h3>
 <div class="shots">
-<figure><img src="界面图/screen-cast-book.png" alt="翻书页"><figcaption>书页绕书脊立体翻动。</figcaption></figure>
-<figure><img src="界面图/screen-show-book.png" alt="答案与卦象"><figcaption>一句直白回应 + 卦象。</figcaption></figure>
+<figure><img src="界面图/screen-cast-book.png" alt="翻书页"><figcaption>线装《周易》书页绕脊立体翻动。</figcaption></figure>
+<figure><img src="界面图/screen-show-book.png" alt="答案与卦象"><figcaption>《周易》经典短句 + 卦象。</figcaption></figure>
 </div>
-<p>翻页给出 24 句回应之一（如「先休息」「大胆些」「再等等」），手机详解显示完整句子；
-同时按翻页之数起一卦可作参详。<b>卜卦为文化娱乐，请勿据此作重大决定。</b></p>
+<p>翻页给出 24 句《周易》经传经典短句之一（如「元亨利贞」「自强不息」「反身修德」「穷则变」），
+手机详解给出原句全文、逐句出处、白话解读与权威注本；同时按翻页之数起一卦可作参详。
+<b>卜卦为文化娱乐，请勿据此作重大决定。</b></p>
 
 <h2 id="look">9 画面与分棱镜成像</h2>
 <div class="shots">
@@ -218,15 +230,16 @@ SPI MODE <b>DIO</b>、SPEED <b>80MHz</b>、Flash Size <b>16MB</b>，四行全部
 </div>
 <p>结果画面自上而下：<b>小尺寸 3D 器物</b> → 结果短语 → <b>六爻卦象</b>（阳爻整条、阴爻断开，
 动爻琥珀色并带右侧标记）→ 卦名 → <code>NO.xx</code> 周易卦序 → 四字简断；有动爻时右侧给出之卦编号。
-纯黑背景在棱镜里就是透明，除器物与文字外不画任何光晕或背景色。</p>
+纯黑背景在棱镜里就是透明，除器物与文字外不画任何光晕或背景色；器物落地态居中占 75% 屏幕。</p>
 <p>若斜着看棱镜把字压扁或像偏下，用手机「棱镜几何校准」的<b>垂直拉伸</b>与<b>画面上下</b>两条滑杆实时调；
 「恢复默认校准」一键还原 <code>flip=1 / warp=100% / shift=0</code>。</p>
 
 <h2 id="tech">10 技术说明</h2>
 <ul>
 <li><b>3D 引擎</b>：轻量面片渲染器，旋转矩阵（yaw/pitch/roll）→ 伪透视投影 → 深度排序（远面先画）→ 朗伯光照
-（法线点乘光源 <code>-0.42/-0.55/0.72</code>，<code>0.30+0.70|d|</code>）。杯筊为 7×3 双层面片月牙体、
-铜钱为 12 边形环 + 方孔 + 厚边、蓍草 24 根细茎、书页绕脊旋转、梅花为立方体数字片 + 三爻卦塔。</li>
+（法线点乘光源 <code>-0.42/-0.55/0.72</code>，<code>0.30+0.70|d|</code>）。杯筊为 9×4 双层面片新月体（尖端露木胎）、
+铜钱为 16 边形 + 外郭/内郭/方孔/字口、蓍草 49 根硬挺圆杆、线装书含题签/竖排墨字/四眼订线、
+梅花为竹木数牌 + 三爻卦塔；<code>FIT[5]</code> 按各器物实测包围盒把主图案标定到 75% 居中舞台。</li>
 <li><b>起卦算法</b>：32 位 LCG <code>s = s*1664525 + 1013904223</code>，由 seed 复算整次占卜；
 64 卦数据含周易卦序、卦名、上下卦、卦辞、简断与白话详解，<code>HEX_BY_CODE</code> 由下/上卦三爻码查表。</li>
 <li><b>两端一致</b>：固件 C++ 与网页 JS 用同一算法、同一字模位置、同一 3D 面片定义；
@@ -239,7 +252,8 @@ SPI MODE <b>DIO</b>、SPEED <b>80MHz</b>、Flash Size <b>16MB</b>，四行全部
 </ul>
 <p>完整源码在 <code>源码/</code> 与 GitHub 仓库，含 <code>gen_hex.py</code>（64 卦数据）、
 <code>gen_font.py</code>（16×16 中文字模）、<code>gen_bu_preview.py</code>（与固件同构的屏幕画面模拟器）、
-<code>gen_bu_ui.py</code>、<code>gen_bu_doc.py</code>、<code>build_bu_pkg.py</code>、<code>build_bu_repo.py</code>。</p>
+<code>gen_bu_ui.py</code>、<code>gen_bu_doc.py</code>、<code>build_bu_pkg.py</code>、<code>build_bu_repo.py</code>、
+<code>patch_v11.py</code>（V1.1 三端同构补丁）。</p>
 
 <h2 id="trouble">11 故障速查</h2>
 <table>
