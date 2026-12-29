@@ -1,0 +1,36 @@
+卜 · 3D 卜卦台  源码编译说明
+================================
+环境：Arduino-ESP32 3.2.1-cn（esp32:esp32 板卡包），Arduino CLI 或 Arduino IDE 均可。
+板卡：ESP32S3 Dev Module
+参数：Flash Size=16MB(128Mb) / PSRAM=OPI PSRAM / Partition Scheme=Huge APP
+接线：SCK=12 MOSI=11 CS=10 DC=9 RST=8 BL=-1（接 3V3 常亮）
+
+Arduino CLI 命令（在含 tools/arduino-cli.exe 的工作区执行）：
+tools\arduino-cli.exe compile --fqbn "esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,PartitionScheme=huge_app" --libraries "C:/Users/Administrator/AppData/Local/Arduino15/libraries" --build-path build_bu cyber-bu/Divination
+
+合并镜像在 build_bu/Divination.ino.merged.bin，用 esptool 写 0x0：
+esptool.exe --chip esp32s3 --port COM3 --baud 460800 --before default_reset --after hard_reset write_flash --flash_mode dio --flash_size 16MB --flash_freq 80m 0x0 Divination.ino.merged.bin
+
+生成脚本（Python 3 + Pillow）：
+  gen_hex.py        -> Divination/hexagrams.h（64 卦：卦名/上下卦/卦辞/简断/详解/查表）与 hexdata.js
+  gen_font.py       -> font_ascii.h（5x7）、font_cn.h（16x16 中文点阵）
+  inject_hex.py     -> 把 hexdata.js 注入 web.h 的 WEBHEX 块，手机与板子用同一份卦数据
+  gen_bu_preview.py -> assets/screen-*.png，与固件同构的 240x240 屏幕画面模拟器
+  gen_bu_ui.py      -> 交付界面图（总览、手机控制台示意、网页离线预览）
+  gen_bu_doc.py     -> 《卜-从买到玩.html》
+  build_bu_pkg.py   -> 一键包与 zip
+  build_bu_repo.py  -> GitHub 仓库内容（源码、CI、Pages、Release 素材）
+
+AP 热点 Divination（无密码）-> http://192.168.4.1
+接口：/s 状态（m/ph/seed/gua/zhi/jiao/ans/flip/warp/shift/fps）
+      /a?act=method&id=0..4；/a?act=cast&m=0..4&seed=..；/a?act=again；
+      /a?act=flip&v=0..3；/a?act=warp&v=100..220；/a?act=shift&v=-60..60；/a?act=cal
+
+分棱镜成像：屏幕纯黑即透明；一次反射式分棱镜做左右（水平）镜像，所以逻辑画面在
+推屏前按 flipMode 整帧补偿：0 不翻转 / 1 水平镜像（默认）/ 2 180 度 / 3 垂直镜像。
+prismWarp / prismShift 用 xLut、yLut 查表实现垂直预拉伸与平移，25 FPS 无开销。
+frameOut() 统一 __builtin_bswap16：帧缓冲是标准小端 RGB565，推屏须转大端，
+否则整帧偏色成彩虹油膜色（与既有项目 BSWAP16 一致）。
+
+起卦结果与动画完全由 seed 决定，网页 JS 用同一套 LCG 与 3D 面片定义复算，两端严格一致；
+手机额外渲染详解区，板子只显示器物、结果短语与六爻卦象。
