@@ -36,6 +36,14 @@ def cp(src, rel):
 
 os.makedirs(R, exist_ok=True)
 
+# ---------- 换行/编码规则（*.bat 必须保留 GBK + CRLF 原样） ----------
+w(".gitattributes", """* text=auto
+*.bat -text
+*.yml text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+""")
+
 # ---------- Arduino 工程 ----------
 for n in os.listdir(DEV):
     if n.endswith((".ino", ".h")):
